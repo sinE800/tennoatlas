@@ -146,7 +146,7 @@ function ArsenalHero({
               <span className="text-gradient-gold">Votre progression.</span>
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-              Explorez le codex complet, comparez les statistiques et cochez votre équipement. TennoScope ne lit
+              Explorez le codex complet, comparez les statistiques et cochez votre équipement. TennoAtlas ne lit
               jamais votre compte de jeu : tout reste sur cet appareil.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">

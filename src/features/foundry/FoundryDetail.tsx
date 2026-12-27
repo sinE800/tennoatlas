@@ -445,7 +445,7 @@ export function FoundryDetail({
               {!status.ready && (
                 <p className="text-[11px] leading-relaxed text-slate-500">
                   Le lancement est possible quand chaque composant est présent dans votre stock. Les quantités sont celles que vous
-                  déclarez : TennoScope ne lit jamais votre compte de jeu.
+                  déclarez : TennoAtlas ne lit jamais votre compte de jeu.
                 </p>
               )}
               {jobCount >= 24 && (

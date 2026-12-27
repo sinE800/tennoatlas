@@ -158,7 +158,7 @@ function ProfileCard() {
 
       <SettingRow
         label="Langue des données de jeu"
-        description="Worldstate, arsenal et marché. L’interface TennoScope reste en français."
+        description="Worldstate, arsenal et marché. L’interface TennoAtlas reste en français."
         htmlFor="settings-language"
       >
         <Select
@@ -199,7 +199,6 @@ function ProfileCard() {
 
 function AboutCard() {
   const links = [
-    { label: 'API AlecaFrame', url: 'https://docs.alecaframe.com/api.html' },
     { label: 'API Warframe Market', url: 'https://docs.warframe.market/' },
     { label: 'API WarframeStatus', url: 'https://docs.warframestat.us/' },
   ];
@@ -207,7 +206,7 @@ function AboutCard() {
   return (
     <SettingsCard
       icon={<Info className="h-5 w-5" aria-hidden="true" />}
-      title="À propos de TennoScope"
+      title="À propos de TennoAtlas"
       description="Compagnon de bureau communautaire pour Warframe, pensé pour aller vite sans toucher au jeu."
     >
       <div className="flex flex-wrap items-center gap-1.5">
@@ -218,9 +217,9 @@ function AboutCard() {
       </div>
 
       <p className="text-xs leading-relaxed text-slate-400">
-        TennoScope réunit le monde en direct, les fissures, le marché, l’arsenal et l’analyse de vos reliques dans une seule
-        interface. Il s’appuie uniquement sur des API publiques et communautaires : WarframeStatus / WFCD, Warframe Market et
-        l’API publique AlecaFrame lorsque vous fournissez votre propre jeton.
+        TennoAtlas réunit le monde en direct, les fissures, le marché, l’arsenal, l’inventaire, la forge et la progression
+        dans une seule interface. Il s’appuie uniquement sur des API publiques et communautaires : WarframeStatus / WFCD et
+        Warframe Market.
       </p>
 
       <ul className="space-y-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5">
@@ -238,8 +237,8 @@ function AboutCard() {
         <li className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-300">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-mint-300" aria-hidden="true" />
           <span>
-            Projet non officiel, non affilié à Digital Extremes, AlecaFrame ou Warframe Market. Warframe et ses contenus
-            appartiennent à Digital Extremes.
+            Projet non officiel, non affilié à Digital Extremes ou Warframe Market. Warframe et ses contenus appartiennent à
+            Digital Extremes.
           </span>
         </li>
       </ul>

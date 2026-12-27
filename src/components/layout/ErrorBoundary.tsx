@@ -21,7 +21,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('[TennoScope] Erreur dans une section :', error, info.componentStack);
+    console.error('[TennoAtlas] Erreur dans une section :', error, info.componentStack);
   }
 
   componentDidUpdate(prevProps: ErrorBoundaryProps): void {
@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           Le pont a rencontré une anomalie.
         </h2>
         <p className="relative mt-2 max-w-md text-sm leading-relaxed text-slate-400">
-          Les autres parties de TennoScope restent accessibles depuis la navigation. Rechargez cette section pour
+          Les autres parties de TennoAtlas restent accessibles depuis la navigation. Rechargez cette section pour
           reprendre, ou relancez l’application si le problème persiste.
         </p>
         <div className="relative mt-6 flex flex-wrap items-center justify-center gap-2.5">

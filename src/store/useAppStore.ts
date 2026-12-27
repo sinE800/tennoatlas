@@ -120,7 +120,24 @@ export function defaultSettings(): AppSettings {
   };
 }
 
-const PERSIST_KEY = 'tennoscope:v1';
+const PERSIST_KEY = 'tennoatlas:v1';
+const LEGACY_PERSIST_KEY = 'tennoscope:v1';
+
+/** Reprend les données locales enregistrées par la version 0.0.1 au premier lancement. */
+function migrateLegacyStorage(): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    if (localStorage.getItem(PERSIST_KEY)) return;
+    const legacy = localStorage.getItem(LEGACY_PERSIST_KEY);
+    if (!legacy) return;
+    localStorage.setItem(PERSIST_KEY, legacy);
+    localStorage.removeItem(LEGACY_PERSIST_KEY);
+  } catch {
+    // Stockage local indisponible : le magasin démarre avec les valeurs par défaut.
+  }
+}
+
+migrateLegacyStorage();
 
 function makeId(prefix: string): string {
   try {

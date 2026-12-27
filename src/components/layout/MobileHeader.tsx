@@ -29,11 +29,11 @@ export function MobileHeader({ drawerOpen, onOpenMenu }: MobileHeaderProps) {
       <a
         href="#/dashboard"
         className="flex min-w-0 items-center gap-2.5"
-        aria-label="TennoScope — retour au pont de commandement"
+        aria-label="TennoAtlas — retour au pont de commandement"
       >
         <BrandMark size={30} className="shrink-0" />
         <span className="truncate font-display text-[16px] font-semibold tracking-tight text-slate-50">
-          Tenno<span className="text-gradient-gold">Scope</span>
+          Tenno<span className="text-gradient-gold">Atlas</span>
         </span>
       </a>
 

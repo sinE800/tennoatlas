@@ -1,25 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Activity,
   CheckCircle2,
-  ExternalLink,
-  KeyRound,
   Loader2,
   MinusCircle,
   RefreshCw,
-  Trash2,
   XCircle,
 } from 'lucide-react';
 import { Badge, Button, type BadgeTone } from '@/components/ui';
-import { clearStoredRelicSession, fetchRelicInventory } from '@/features/relics/aleca';
-import { clearStatsToken, getRelicToken, getStatsToken } from '@/features/relics/alecaToken';
-import { openExternal } from '@/lib/desktop';
-import { apiFetch, apiRequest } from '@/lib/http';
-import { cn, formatNumber, formatTime, safeErrorMessage } from '@/lib/utils';
+import { apiFetch } from '@/lib/http';
+import { cn, formatTime, safeErrorMessage } from '@/lib/utils';
 import { SettingsCard } from './SettingsControls';
 
-type HealthKey = 'warframe' | 'market' | 'wfcd' | 'aleca';
-type HealthStatus = 'idle' | 'loading' | 'ok' | 'error' | 'skipped';
+type HealthKey = 'warframe' | 'market' | 'wfcd';
+type HealthStatus = 'idle' | 'loading' | 'ok' | 'error';
 
 interface HealthState {
   status: HealthStatus;
@@ -51,13 +45,7 @@ const SERVICES: ServiceRow[] = [
     key: 'wfcd',
     name: 'WFCD · jsDelivr',
     endpoint: '/package.json',
-    description: 'Tables de butin des reliques (Relics.json).',
-  },
-  {
-    key: 'aleca',
-    name: 'AlecaFrame',
-    endpoint: '/api/stats/public/…',
-    description: 'Inventaire de reliques via jeton public (facultatif).',
+    description: 'Ressources et composants WFCD (Resources.json).',
   },
 ];
 
@@ -65,7 +53,6 @@ const INITIAL_HEALTH: Record<HealthKey, HealthState> = {
   warframe: { status: 'idle', detail: '' },
   market: { status: 'idle', detail: '' },
   wfcd: { status: 'idle', detail: '' },
-  aleca: { status: 'idle', detail: '' },
 };
 
 function statusDisplay(state: HealthState): { label: string; tone: BadgeTone; icon: ReactNode; iconClass: string } {
@@ -83,13 +70,6 @@ function statusDisplay(state: HealthState): { label: string; tone: BadgeTone; ic
         tone: 'coral',
         icon: <XCircle className="h-3.5 w-3.5" aria-hidden="true" />,
         iconClass: 'border-coral-400/25 bg-coral-400/10 text-coral-400',
-      };
-    case 'skipped':
-      return {
-        label: 'Sans jeton',
-        tone: 'neutral',
-        icon: <MinusCircle className="h-3.5 w-3.5" aria-hidden="true" />,
-        iconClass: 'border-white/10 bg-white/[0.04] text-slate-500',
       };
     case 'loading':
       return {
@@ -111,15 +91,8 @@ function statusDisplay(state: HealthState): { label: string; tone: BadgeTone; ic
 export function ApiHealthCard() {
   const [health, setHealth] = useState<Record<HealthKey, HealthState>>(INITIAL_HEALTH);
   const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null);
-  const [tokenTick, setTokenTick] = useState(0);
   const startedRef = useRef(false);
   const runIdRef = useRef(0);
-
-  const tokens = useMemo(
-    () => ({ relic: getRelicToken(), stats: getStatsToken() }),
-    // `tokenTick` invalide volontairement le calcul après effacement d'un jeton.
-    [tokenTick],
-  );
 
   const runChecks = useCallback(async () => {
     const runId = ++runIdRef.current;
@@ -171,32 +144,6 @@ export function ApiHealthCard() {
       }),
     );
 
-    // Les jetons sont relus au moment du test (jamais mis en cache ici).
-    const relicToken = getRelicToken();
-    const statsToken = getStatsToken();
-    if (!relicToken && !statsToken) {
-      mark('aleca', {
-        status: 'skipped',
-        detail: 'Aucun jeton en session — ajoutez votre jeton public dans Reliques pour tester cet accès.',
-      });
-    } else {
-      tasks.push(
-        runOne('aleca', async () => {
-          if (relicToken) {
-            const entries = await fetchRelicInventory(relicToken);
-            const total = entries.reduce((sum, entry) => sum + entry.count, 0);
-            return `Jeton reliques valide · ${formatNumber(total)} relique${total > 1 ? 's' : ''} lue${total > 1 ? 's' : ''}`;
-          }
-          const raw = await apiRequest(
-            `https://stats.alecaframe.com/api/stats/public?token=${encodeURIComponent(statsToken)}`,
-            { ttlSeconds: 0 },
-          );
-          if (raw.status >= 400) throw new Error('Jeton Stats refusé par AlecaFrame (invalide ou expiré).');
-          return 'Jeton Stats valide';
-        }),
-      );
-    }
-
     await Promise.all(tasks);
     if (runIdRef.current === runId) setLastCheckedAt(Date.now());
   }, []);
@@ -209,23 +156,11 @@ export function ApiHealthCard() {
 
   const checking = Object.values(health).some((state) => state.status === 'loading');
 
-  const handleClearRelic = () => {
-    clearStoredRelicSession();
-    setTokenTick((value) => value + 1);
-    void runChecks();
-  };
-
-  const handleClearStats = () => {
-    clearStatsToken();
-    setTokenTick((value) => value + 1);
-    void runChecks();
-  };
-
   return (
     <SettingsCard
       icon={<Activity className="h-5 w-5" aria-hidden="true" />}
       title="Connexions & API"
-      description="Testez la disponibilité des services utilisés par TennoScope. Aucun jeton n’est requis, sauf pour l’accès AlecaFrame."
+      description="Testez la disponibilité des services utilisés par TennoAtlas : WarframeStatus, Warframe Market et WFCD."
       action={
         <Button
           size="sm"
@@ -279,61 +214,6 @@ export function ApiHealthCard() {
               ? 'Vérification des services en cours…'
               : 'Aucune vérification effectuée.'}
         </span>
-        <button
-          type="button"
-          onClick={() => void openExternal('https://docs.alecaframe.com/api.html')}
-          className="inline-flex items-center gap-1 text-slate-400 transition hover:text-ice-300"
-        >
-          Documentation AlecaFrame
-          <ExternalLink className="h-3 w-3" aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-start gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-400/[0.08] text-violet-300">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-200">Jetons AlecaFrame en session</p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-                {tokens.relic && tokens.stats
-                  ? 'Jetons reliques et Stats présents dans sessionStorage.'
-                  : tokens.relic
-                    ? 'Jeton reliques présent dans sessionStorage.'
-                    : tokens.stats
-                      ? 'Jeton Stats présent dans sessionStorage.'
-                      : 'Aucun jeton en session. Le test AlecaFrame est facultatif.'}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {tokens.relic && (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                onClick={handleClearRelic}
-              >
-                Effacer reliques
-              </Button>
-            )}
-            {tokens.stats && (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                onClick={handleClearStats}
-              >
-                Effacer Stats
-              </Button>
-            )}
-            <Button size="sm" variant="outline" onClick={() => { window.location.hash = '#/relics'; }}>
-              {tokens.relic ? 'Gérer dans Reliques' : 'Ouvrir Reliques'}
-            </Button>
-          </div>
-        </div>
       </div>
     </SettingsCard>
   );

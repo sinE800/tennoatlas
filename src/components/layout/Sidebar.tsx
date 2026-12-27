@@ -104,12 +104,12 @@ function SidebarContent({ activeTab, onNavigate, onToggleOverlay, reserveCloseSp
           'relative flex items-center gap-3 px-5 pb-5 pt-6 outline-none',
           reserveCloseSpace && 'pr-14',
         )}
-        aria-label="TennoScope — retour au pont de commandement"
+        aria-label="TennoAtlas — retour au pont de commandement"
       >
         <BrandMark size={40} className="shrink-0 drop-shadow-[0_12px_26px_rgba(229,183,108,0.18)]" />
         <span className="min-w-0">
           <span className="block font-display text-[17px] font-semibold leading-none tracking-tight text-slate-50">
-            Tenno<span className="text-gradient-gold">Scope</span>
+            Tenno<span className="text-gradient-gold">Atlas</span>
           </span>
           <span className="mt-1.5 block text-[8.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">
             Compagnon Warframe

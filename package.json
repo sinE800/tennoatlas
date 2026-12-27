@@ -1,8 +1,8 @@
 {
-  "name": "tennoscope",
+  "name": "tennoatlas",
   "private": true,
   "version": "0.0.1",
-  "description": "Compagnon de bureau open source pour Warframe : monde en direct, fissures, marché, arsenal et reliques.",
+  "description": "Compagnon de bureau open source pour Warframe : monde en direct, fissures, marché, arsenal, inventaire, forge et progression.",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3002",

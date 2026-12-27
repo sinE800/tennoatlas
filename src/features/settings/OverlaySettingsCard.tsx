@@ -103,7 +103,7 @@ export function OverlaySettingsCard() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-gold-400/25 bg-gold-400/10 text-gold-300">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                 </span>
-                <span className="font-display text-xs font-semibold tracking-tight text-slate-100">TennoScope</span>
+                <span className="font-display text-xs font-semibold tracking-tight text-slate-100">TennoAtlas</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 rounded-full border border-mint-400/20 bg-mint-400/10 px-1.5 py-0.5 text-[9px] font-medium leading-none text-mint-300">

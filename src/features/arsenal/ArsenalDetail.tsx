@@ -667,7 +667,7 @@ export function ArsenalDetail({ entry, owned, mastered, onClose, onToggleOwned, 
               </div>
               <p className="mt-3 text-[11px] leading-relaxed text-slate-600">
                 Données du codex communautaire WarframeStatus (WFCD). Les statistiques affichées sont celles de base,
-                sans mods ni améliorations. TennoScope n’est pas affilié à Digital Extremes.
+                sans mods ni améliorations. TennoAtlas n’est pas affilié à Digital Extremes.
               </p>
             </section>
           </div>

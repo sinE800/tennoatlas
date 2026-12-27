@@ -311,7 +311,7 @@ function FissuresSection({ fissures, compact }: { fissures: OverlayFissure[]; co
       </div>
       {hidden > 0 && (
         <p className="mt-1.5 px-1 text-[10px] leading-tight text-slate-500">
-          + {hidden} autre{hidden > 1 ? 's' : ''} fissure{hidden > 1 ? 's' : ''} active{hidden > 1 ? 's' : ''} dans TennoScope
+          + {hidden} autre{hidden > 1 ? 's' : ''} fissure{hidden > 1 ? 's' : ''} active{hidden > 1 ? 's' : ''} dans TennoAtlas
         </p>
       )}
     </section>
@@ -486,7 +486,7 @@ export function OverlayApp() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="whitespace-nowrap font-display text-[15px] font-semibold leading-none tracking-tight text-white">
-                  Tenno<span className="text-gradient-gold">Scope</span>
+                  Tenno<span className="text-gradient-gold">Atlas</span>
                 </span>
                 <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-medium leading-none', statusClass)}>
                   <span

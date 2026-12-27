@@ -4,7 +4,6 @@ import {
   Globe,
   Hammer,
   LayoutDashboard,
-  Package,
   Settings,
   Store,
   Swords,
@@ -38,7 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'inventory',
     label: 'Inventaire',
     title: 'Inventaire',
-    description: 'Équipement possédé, ressources, composants et reliques importées.',
+    description: 'Équipement possédé, ressources, composants et blueprints.',
     icon: Backpack,
   },
   {
@@ -52,7 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'progress',
     label: 'Progression',
     title: 'Progression & Statistiques',
-    description: 'Rang de maîtrise estimé, complétion du codex et statistiques de compte.',
+    description: 'Rang de maîtrise estimé, complétion du codex et statistiques de collection.',
     icon: TrendingUp,
   },
   {
@@ -84,13 +83,6 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Swords,
   },
   {
-    id: 'relics',
-    label: 'Reliques',
-    title: 'Reliques & AlecaFrame',
-    description: 'Inventaire importé, chances de butin et valeur attendue en ducats.',
-    icon: Package,
-  },
-  {
     id: 'settings',
     label: 'Paramètres',
     title: 'Paramètres',
@@ -102,7 +94,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const NAV_GROUPS: NavGroup[] = [
   { label: 'Pilotage', ids: ['dashboard'] },
   { label: 'Progression', ids: ['inventory', 'foundry', 'progress'] },
-  { label: 'Exploration', ids: ['world', 'fissures', 'market', 'arsenal', 'relics'] },
+  { label: 'Exploration', ids: ['world', 'fissures', 'market', 'arsenal'] },
   { label: 'Système', ids: ['settings'] },
 ];
 

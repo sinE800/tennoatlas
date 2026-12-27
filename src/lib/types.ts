@@ -1,5 +1,5 @@
 /**
- * Contrats de données partagés de TennoScope.
+ * Contrats de données partagés de TennoAtlas.
  * Les API Warframe évoluent : tous les champs optionnels doivent rester tolérants.
  */
 
@@ -11,7 +11,6 @@ export type TabId =
   | 'fissures'
   | 'market'
   | 'arsenal'
-  | 'relics'
   | 'inventory'
   | 'foundry'
   | 'progress'
@@ -529,39 +528,3 @@ export interface WeaponItem {
   wikiaUrl?: string;
 }
 
-/* ------------------------------------------------------------------ */
-/* Reliques / AlecaFrame                                               */
-/* ------------------------------------------------------------------ */
-
-export type RelicTier = 'Lith' | 'Meso' | 'Neo' | 'Axi' | 'Requiem';
-export type RelicRefinement = 'Intact' | 'Exceptional' | 'Flawless' | 'Radiant';
-
-export interface RelicInventoryEntry {
-  tier: RelicTier;
-  refinement: RelicRefinement;
-  /** Code court, ex. « A1 », « B21 ». */
-  code: string;
-  /** Nom complet affichable, ex. « Axi A1 ». */
-  name: string;
-  count: number;
-}
-
-export interface RawRelicItem {
-  uniqueName: string;
-  name: string;
-  imageName?: string;
-  vaulted?: boolean;
-  rewards?: Array<{
-    chance: number;
-    rarity: 'Common' | 'Uncommon' | 'Rare' | string;
-    item: {
-      name: string;
-      uniqueName?: string;
-      warframeMarket?: { id?: string; urlName?: string };
-    };
-  }>;
-  marketInfo?: {
-    ducats?: number;
-    [key: string]: unknown;
-  };
-}

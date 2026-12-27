@@ -5,10 +5,28 @@ use api::{api_fetch, ApiState};
 use overlay::{
     hide_overlay, open_external, set_overlay_click_through, show_overlay, toggle_overlay,
 };
+use tauri::{AppHandle, Manager};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 fn overlay_shortcut() -> Shortcut {
     Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyO)
+}
+
+/// Réduit la fenêtre principale dans la barre des tâches.
+#[tauri::command]
+fn minimize_main(app: AppHandle) -> Result<(), String> {
+    let window = app
+        .get_webview_window("main")
+        .ok_or_else(|| "Fenêtre principale introuvable.".to_string())?;
+    window
+        .minimize()
+        .map_err(|_| "Impossible de réduire la fenêtre.".to_string())
+}
+
+/// Quitte l'application pour de bon (fenêtre principale et superposition).
+#[tauri::command]
+fn quit_app(app: AppHandle) {
+    app.exit(0);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -16,7 +34,7 @@ pub fn run() {
     let api_state = match ApiState::new() {
         Ok(state) => state,
         Err(message) => {
-            eprintln!("TennoScope : {message}");
+            eprintln!("TennoAtlas : {message}");
             return;
         }
     };
@@ -31,7 +49,7 @@ pub fn run() {
                 .with_handler(move |app, shortcut, event| {
                     if shortcut == &handler_shortcut && event.state() == ShortcutState::Pressed {
                         if let Err(error) = overlay::toggle_overlay_window(app) {
-                            eprintln!("TennoScope : {error}");
+                            eprintln!("TennoAtlas : {error}");
                         }
                     }
                 })
@@ -43,15 +61,17 @@ pub fn run() {
             hide_overlay,
             toggle_overlay,
             set_overlay_click_through,
-            open_external
+            open_external,
+            minimize_main,
+            quit_app
         ])
         .setup(move |app| {
             // Un raccourci déjà pris par un autre logiciel ne doit pas empêcher le démarrage.
             if let Err(error) = app.global_shortcut().register(setup_shortcut) {
-                eprintln!("TennoScope : raccourci global Ctrl+Shift+O indisponible ({error}).");
+                eprintln!("TennoAtlas : raccourci global Ctrl+Shift+O indisponible ({error}).");
             }
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("TennoScope n'a pas pu démarrer");
+        .expect("TennoAtlas n'a pas pu démarrer");
 }

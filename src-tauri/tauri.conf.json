@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "TennoScope",
+  "productName": "TennoAtlas",
   "version": "0.0.1",
-  "identifier": "com.tennoscope.desktop",
+  "identifier": "com.tennoatlas.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:3002",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "TennoScope — Compagnon Warframe",
+        "title": "TennoAtlas — Compagnon Warframe",
         "width": 1440,
         "height": 920,
         "minWidth": 1040,
@@ -26,7 +26,7 @@
       },
       {
         "label": "overlay",
-        "title": "TennoScope — Superposition",
+        "title": "TennoAtlas — Superposition",
         "url": "overlay.html",
         "width": 396,
         "height": 700,
@@ -54,9 +54,9 @@
     "active": true,
     "targets": "all",
     "category": "Utility",
-    "shortDescription": "Compagnon Warframe : monde en direct, fissures, marché, arsenal et reliques.",
-    "longDescription": "TennoScope réunit le monde en direct de Warframe, les fissures du Néant, le marché communautaire, l'arsenal et les reliques dans un compagnon de bureau moderne, avec une superposition toujours au premier plan.",
-    "copyright": "© 2026 TennoScope — projet communautaire non affilié à Digital Extremes.",
+    "shortDescription": "Compagnon Warframe : monde en direct, fissures, marché, arsenal, inventaire, forge et progression.",
+    "longDescription": "TennoAtlas réunit le monde en direct de Warframe, les fissures du Néant, le marché communautaire, l'arsenal, l'inventaire local, la forge et la progression dans un compagnon de bureau moderne, avec une superposition toujours au premier plan.",
+    "copyright": "© 2026 TennoAtlas — projet communautaire non affilié à Digital Extremes.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

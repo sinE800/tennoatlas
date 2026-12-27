@@ -71,7 +71,7 @@ function renderOverlay(): string {
 describe('OverlayApp — rendu serveur', () => {
   it('affiche les cycles, les fissures, les voyageurs et les contrôles', () => {
     const html = renderOverlay();
-    expect(html).toContain('>Tenno<span class="text-gradient-gold">Scope</span>');
+    expect(html).toContain('>Tenno<span class="text-gradient-gold">Atlas</span>');
     expect(html).toContain('Superposition · ');
     expect(html).toContain('overlay-root');
     expect(html).toContain('overlay-frame');

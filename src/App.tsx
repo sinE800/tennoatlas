@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentType } from 're
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import type { TabId } from '@/lib/types';
-import { toggleOverlay } from '@/lib/desktop';
+import { listenForCloseRequest, minimizeMainWindow, quitApp, toggleOverlay } from '@/lib/desktop';
 import { safeErrorMessage } from '@/lib/utils';
 import DashboardPage from '@/features/dashboard/DashboardPage';
 import WorldPage from '@/features/worldstate/WorldPage';
@@ -10,11 +10,11 @@ import { WorldRail } from '@/features/worldstate/WorldRail';
 import FissuresPage from '@/features/fissures/FissuresPage';
 import MarketPage from '@/features/market/MarketPage';
 import ArsenalPage from '@/features/arsenal/ArsenalPage';
-import RelicsPage from '@/features/relics/RelicsPage';
 import InventoryPage from '@/features/inventory/InventoryPage';
 import FoundryPage from '@/features/foundry/FoundryPage';
 import ProgressPage from '@/features/progress/ProgressPage';
 import SettingsPage from '@/features/settings/SettingsPage';
+import { CloseDialog, type CloseChoice } from '@/components/layout/CloseDialog';
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary';
 import { Footer } from '@/components/layout/Footer';
 import { MobileHeader } from '@/components/layout/MobileHeader';
@@ -29,7 +29,6 @@ const PAGE_COMPONENTS: Record<TabId, ComponentType> = {
   fissures: FissuresPage,
   market: MarketPage,
   arsenal: ArsenalPage,
-  relics: RelicsPage,
   inventory: InventoryPage,
   foundry: FoundryPage,
   progress: ProgressPage,
@@ -46,6 +45,8 @@ export default function App() {
   const isFetching = useIsFetching() > 0;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [closePromptOpen, setClosePromptOpen] = useState(false);
+  const [closeBusy, setCloseBusy] = useState<CloseChoice | null>(null);
   const toastTimer = useRef<number | null>(null);
 
   const Page = PAGE_COMPONENTS[tab];
@@ -66,13 +67,57 @@ export default function App() {
   );
 
   useEffect(() => {
-    document.title = `${meta.title} · TennoScope`;
+    document.title = `${meta.title} · TennoAtlas`;
   }, [meta.title]);
 
   useEffect(() => {
     setMobileOpen(false);
     window.scrollTo(0, 0);
   }, [tab]);
+
+  // En mode bureau, la croix de la fenêtre demande s'il faut réduire ou quitter pour de bon.
+  useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    void listenForCloseRequest(() => setClosePromptOpen(true))
+      .then((stop) => {
+        if (disposed) stop();
+        else unlisten = stop;
+      })
+      .catch(() => undefined);
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, []);
+
+  const handleMinimize = useCallback(async () => {
+    if (closeBusy !== null) return;
+    setCloseBusy('minimize');
+    try {
+      await minimizeMainWindow();
+      setClosePromptOpen(false);
+    } catch (error) {
+      showToast(`Réduction impossible : ${safeErrorMessage(error)}`);
+    } finally {
+      setCloseBusy(null);
+    }
+  }, [closeBusy, showToast]);
+
+  const handleQuit = useCallback(async () => {
+    if (closeBusy !== null) return;
+    setCloseBusy('quit');
+    try {
+      await quitApp();
+    } catch (error) {
+      setCloseBusy(null);
+      showToast(`Fermeture impossible : ${safeErrorMessage(error)}`);
+    }
+  }, [closeBusy, showToast]);
+
+  const handleCancelClose = useCallback(() => {
+    if (closeBusy === null) setClosePromptOpen(false);
+  }, [closeBusy]);
 
   const openMobile = useCallback(() => setMobileOpen(true), []);
   const closeMobile = useCallback(() => setMobileOpen(false), []);
@@ -166,6 +211,14 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <CloseDialog
+        open={closePromptOpen}
+        busy={closeBusy}
+        onMinimize={() => void handleMinimize()}
+        onQuit={() => void handleQuit()}
+        onCancel={handleCancelClose}
+      />
     </div>
   );
 }

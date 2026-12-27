@@ -6,7 +6,6 @@ import {
   Bell,
   ChevronRight,
   Eye,
-  Gem,
   Hammer,
   MonitorUp,
   Orbit,
@@ -594,13 +593,6 @@ const QUICK_LINKS: readonly QuickLink[] = [
     description: 'Warframes, armes et maîtrise locale',
     icon: Swords,
     tone: 'violet',
-  },
-  {
-    href: '#/relics',
-    title: 'Reliques',
-    description: 'Import AlecaFrame et valeur en ducats',
-    icon: Gem,
-    tone: 'amber',
   },
 ];
 

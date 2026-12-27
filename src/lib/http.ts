@@ -1,6 +1,6 @@
 /**
  * Client HTTP unifié.
- * - Navigateur / aperçu : requêtes same-origin vers le proxy Vite (/wf-api, /wf-market, /wf-aleca, /wf-gh).
+ * - Navigateur / aperçu : requêtes same-origin vers le proxy Vite (/wf-api, /wf-market, /wf-gh).
  * - Bureau (Tauri) : commande Rust `api_fetch` (cache TTL, timeout, liste blanche d'hôtes).
  *
  * Contrat Rust `api_fetch(url, headers?, ttlSeconds?)` → RawApiResponse (camelCase) :
@@ -31,7 +31,6 @@ export interface ApiUpstream {
 export const API_UPSTREAMS: ApiUpstream[] = [
   { origin: 'https://api.warframestat.us', prefix: '/wf-api', label: 'WarframeStatus' },
   { origin: 'https://api.warframe.market', prefix: '/wf-market', label: 'Warframe Market' },
-  { origin: 'https://stats.alecaframe.com', prefix: '/wf-aleca', label: 'AlecaFrame' },
   { origin: 'https://cdn.jsdelivr.net', prefix: '/wf-gh', label: 'WFCD (jsDelivr)' },
 ];
 
@@ -74,12 +73,12 @@ export function base64ToBytes(base64: string): Uint8Array {
 
 const TEXTUAL_CONTENT_TYPE = /^(application\/(json|.*\+json|xml|.*\+xml|javascript|x-www-form-urlencoded)|text\/)/i;
 
-/** Requête brute, sans interprétation du corps. Utile pour les réponses binaires (reliques). */
+/** Requête brute, sans interprétation du corps. Utile pour les réponses binaires. */
 export async function apiRequest(url: string, options: ApiRequestOptions = {}): Promise<RawApiResponse> {
   const upstream = findUpstream(url);
   if (!upstream) {
     throw new ApiError(
-      `Hôte non autorisé : ${url}. Les API supportées sont WarframeStatus, Warframe Market, AlecaFrame Stats et le CDN WFCD.`,
+      `Hôte non autorisé : ${url}. Les API supportées sont WarframeStatus, Warframe Market et le CDN WFCD.`,
       0,
       url,
     );

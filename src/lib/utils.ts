@@ -110,7 +110,7 @@ export function pluralize(count: number, singular: string, plural?: string): str
 
 /**
  * Normalise les miniatures de récompenses WFCD servies par raw.githubusercontent.com
- * (souvent bloquées par le navigateur) vers le CDN jsDelivr autorisé par TennoScope.
+ * (souvent bloquées par le navigateur) vers le CDN jsDelivr autorisé par TennoAtlas.
  */
 export function rewardAssetUrl(url?: string | null): string | undefined {
   if (!url) return undefined;

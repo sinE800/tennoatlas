@@ -11,7 +11,6 @@ import tailwindcss from '@tailwindcss/vite';
 const UPSTREAMS = [
   { prefix: '/wf-api', target: 'https://api.warframestat.us' },
   { prefix: '/wf-market', target: 'https://api.warframe.market' },
-  { prefix: '/wf-aleca', target: 'https://stats.alecaframe.com' },
   { prefix: '/wf-gh', target: 'https://cdn.jsdelivr.net' },
   // Images du marché servies same-origin en mode navigateur (le CDN direct est bloqué par certains navigateurs/proxys).
   { prefix: '/wf-assets', target: 'https://warframe.market/static/assets' },
@@ -29,7 +28,7 @@ function apiProxy(): Plugin {
     // Même politique que le backend Rust (src-tauri/src/api.rs).
     const headers: Record<string, string> = {
       Accept: 'application/json',
-      'User-Agent': 'TennoScope/0.1 (compagnon communautaire Warframe)',
+      'User-Agent': 'TennoAtlas/0.1 (compagnon communautaire Warframe)',
     };
     for (const key of ['accept', 'accept-language', 'language', 'platform', 'crossplay']) {
       const value = req.headers?.[key];
@@ -43,7 +42,7 @@ function apiProxy(): Plugin {
       res.statusCode = response.status;
       res.setHeader('Content-Type', response.headers.get('content-type') ?? 'application/octet-stream');
       res.setHeader('Cache-Control', upstream.prefix === '/wf-assets' ? 'public, max-age=86400' : 'no-store');
-      res.setHeader('X-TennoScope-Proxy', '1');
+      res.setHeader('X-TennoAtlas-Proxy', '1');
       res.end(body);
     } catch (error) {
       res.statusCode = 502;
@@ -53,7 +52,7 @@ function apiProxy(): Plugin {
   };
 
   return {
-    name: 'tennoscope-api-proxy',
+    name: 'tennoatlas-api-proxy',
     configureServer(server) {
       server.middlewares.use(middleware);
     },

@@ -432,7 +432,7 @@ export default function FoundryPage() {
                 <span className="text-gradient-gold">Récupérez.</span>
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-                Ciblez les Warframes et armes qui vous intéressent. TennoScope cumule leurs composants, les compare au stock que
+                Ciblez les Warframes et armes qui vous intéressent. TennoAtlas cumule leurs composants, les compare au stock que
                 vous déclarez et affiche précisément ce qu’il vous manque.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -564,7 +564,7 @@ export default function FoundryPage() {
             <EmptyState
               icon={<Target className="h-5 w-5" aria-hidden="true" />}
               title="Aucun objectif de fabrication"
-              description="Cliquez sur « Cibler » sur une recette du catalogue, ou ouvrez sa fiche pour l’ajouter avec une quantité. TennoScope calculera alors tout ce qu’il vous manque."
+              description="Cliquez sur « Cibler » sur une recette du catalogue, ou ouvrez sa fiche pour l’ajouter avec une quantité. TennoAtlas calculera alors tout ce qu’il vous manque."
               action={
                 <Button
                   size="sm"
@@ -894,7 +894,7 @@ export default function FoundryPage() {
       <p className="flex items-start gap-2 px-0.5 text-[11px] leading-relaxed text-slate-500">
         <Lock className="mt-px h-3.5 w-3.5 shrink-0 text-mint-400/80" aria-hidden="true" />
         Les recettes viennent du codex communautaire WarframeStatus (WFCD). Votre stock, vos objectifs et vos fabrications restent
-        sur cet appareil : TennoScope ne lit pas votre compte Warframe et ne lance rien dans le jeu.
+        sur cet appareil : TennoAtlas ne lit pas votre compte Warframe et ne lance rien dans le jeu.
       </p>
 
       {selectedRecipe && (

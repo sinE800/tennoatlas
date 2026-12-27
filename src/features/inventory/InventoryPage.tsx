@@ -4,7 +4,6 @@ import {
   Backpack,
   Boxes,
   CheckCircle2,
-  Gem,
   GraduationCap,
   Hammer,
   Lock,
@@ -29,7 +28,7 @@ import {
   StatTile,
   type SegmentOption,
 } from '@/components/ui';
-import { cn, formatDateTime, formatNumber, safeErrorMessage, warframeImageUrl } from '@/lib/utils';
+import { cn, formatNumber, safeErrorMessage, warframeImageUrl } from '@/lib/utils';
 import { useAppStore } from '@/store/useAppStore';
 import {
   WEAPON_CATEGORY_BADGES,
@@ -39,7 +38,6 @@ import {
   useWeapons,
   weaponTypeLabel,
 } from '@/features/arsenal/arsenalModel';
-import { loadRelicSnapshot } from '@/features/relics/aleca';
 import {
   COMPONENT_KIND_LABELS,
   buildInventoryCatalog,
@@ -49,9 +47,8 @@ import {
   type ComponentKind,
   type InventoryCatalogEntry,
 } from '@/features/foundry/foundryModel';
-import type { RelicTier } from '@/lib/types';
 
-type InventoryTab = 'equipment' | 'resources' | 'relics';
+type InventoryTab = 'equipment' | 'resources';
 type EquipKind = 'all' | 'warframe' | 'weapon';
 type StockKindFilter = 'all' | ComponentKind;
 
@@ -63,14 +60,6 @@ const STOCK_GRID: CSSProperties = {
 };
 
 const KIND_ORDER: Record<ComponentKind, number> = { blueprint: 0, part: 1, resource: 2 };
-const RELIC_TIERS: RelicTier[] = ['Lith', 'Meso', 'Neo', 'Axi', 'Requiem'];
-const TIER_TONES: Record<RelicTier, 'ice' | 'gold' | 'violet' | 'coral' | 'mint'> = {
-  Lith: 'ice',
-  Meso: 'mint',
-  Neo: 'gold',
-  Axi: 'coral',
-  Requiem: 'violet',
-};
 
 interface OwnedEntry {
   uniqueName: string;
@@ -118,7 +107,6 @@ export default function InventoryPage() {
   const [stockQuery, setStockQuery] = useState('');
   const [addQuery, setAddQuery] = useState('');
   const [stockNotice, setStockNotice] = useState<string | null>(null);
-  const [relicSnapshot] = useState(() => loadRelicSnapshot());
 
   const frames = framesQuery.data ?? [];
   const weapons = weaponsQuery.data ?? [];
@@ -216,23 +204,9 @@ export default function InventoryPage() {
   const resourceUnits = useMemo(() => resourceRows.reduce((sum, row) => sum + row.count, 0), [resourceRows]);
   const partUnits = useMemo(() => partRows.reduce((sum, row) => sum + row.count, 0), [partRows]);
 
-  const relicStats = useMemo(() => {
-    if (!relicSnapshot) return null;
-    const byTier: Record<RelicTier, number> = { Lith: 0, Meso: 0, Neo: 0, Axi: 0, Requiem: 0 };
-    let total = 0;
-    let radiant = 0;
-    for (const entry of relicSnapshot.entries) {
-      total += entry.count;
-      byTier[entry.tier] += entry.count;
-      if (entry.refinement === 'Radiant') radiant += entry.count;
-    }
-    return { total, byTier, radiant, references: relicSnapshot.entries.length };
-  }, [relicSnapshot]);
-
   const tabOptions: SegmentOption<InventoryTab>[] = [
     { value: 'equipment', label: 'Équipement', icon: <Backpack className="h-3.5 w-3.5" aria-hidden="true" />, count: ownedEntries.length },
     { value: 'resources', label: 'Ressources & pièces', icon: <Boxes className="h-3.5 w-3.5" aria-hidden="true" />, count: stockRows.length },
-    { value: 'relics', label: 'Reliques', icon: <Gem className="h-3.5 w-3.5" aria-hidden="true" />, count: relicStats?.total },
   ];
 
   const equipOptions: SegmentOption<EquipKind>[] = [
@@ -276,8 +250,8 @@ export default function InventoryPage() {
                 <span className="text-gradient-gold">Sans compter sur le jeu.</span>
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-                Retrouvez votre équipement possédé, déclarez vos ressources, composants et blueprints, et retrouvez les reliques
-                importées. Ces données restent sur cet appareil : Warframe n’expose aucune API publique d’inventaire.
+                Retrouvez votre équipement possédé et déclarez vos ressources, composants et blueprints. Ces données restent sur
+                cet appareil : Warframe n’expose aucune API publique d’inventaire.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Badge tone="mint" icon={<Lock className="h-3 w-3" aria-hidden="true" />}>
@@ -291,7 +265,7 @@ export default function InventoryPage() {
           </div>
 
           <div className="relative flex flex-col justify-center border-t border-white/[0.07] p-5 sm:p-6 lg:border-l lg:border-t-0">
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               <StatTile
                 label="Équipement"
                 value={formatNumber(ownedEntries.length)}
@@ -313,18 +287,10 @@ export default function InventoryPage() {
                 icon={<Hammer className="h-4 w-4" aria-hidden="true" />}
                 tone="violet"
               />
-              <StatTile
-                label="Reliques importées"
-                value={formatNumber(relicStats?.total ?? 0)}
-                hint={relicStats ? (relicSnapshot?.isDemo ? 'Démo · session' : 'Session AlecaFrame') : 'Aucune importée'}
-                icon={<Gem className="h-4 w-4" aria-hidden="true" />}
-                tone={relicStats ? 'mint' : 'neutral'}
-              />
             </div>
             <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
               <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-              Équipement, ressources et composants : déclarés manuellement, enregistrés dans votre navigateur. Reliques : import
-              facultatif via un jeton public AlecaFrame, conservé pour la session.
+              Équipement, ressources et composants : déclarés manuellement et enregistrés sur cet appareil.
             </p>
           </div>
         </div>
@@ -718,72 +684,6 @@ export default function InventoryPage() {
         </section>
       )}
 
-      {tab === 'relics' && (
-        <section aria-labelledby="inventory-relics-heading" className="space-y-4">
-          <h2 id="inventory-relics-heading" className="sr-only">
-            Reliques importées
-          </h2>
-          {!relicSnapshot || !relicStats ? (
-            <EmptyState
-              icon={<Gem className="h-5 w-5" aria-hidden="true" />}
-              title="Aucune relique importée"
-              description="Importez votre inventaire de reliques depuis la page Reliques avec un jeton public AlecaFrame (accès « relics »). Les reliques restent en session et ne sont jamais écrites dans le stockage permanent."
-              action={
-                <Button size="sm" variant="secondary" icon={<Gem className="h-3.5 w-3.5" aria-hidden="true" />} onClick={() => goTo('#/relics')}>
-                  Importer mes reliques
-                </Button>
-              }
-            />
-          ) : (
-            <Card className="space-y-4 p-4 sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {relicSnapshot.isDemo ? (
-                      <Badge tone="amber">Démo · données fictives</Badge>
-                    ) : (
-                      <Badge tone="mint" icon={<CheckCircle2 className="h-3 w-3" aria-hidden="true" />}>
-                        Import AlecaFrame
-                      </Badge>
-                    )}
-                    <Badge tone="neutral">Session uniquement</Badge>
-                  </div>
-                  <p className="mt-2 font-display text-2xl font-semibold leading-none tracking-tight text-slate-50">
-                    {formatNumber(relicStats.total)}{' '}
-                    <span className="text-sm font-medium text-slate-400">relique{relicStats.total > 1 ? 's' : ''}</span>
-                  </p>
-                  <p className="mt-1.5 text-xs text-slate-400">
-                    {formatNumber(relicStats.references)} référence{relicStats.references > 1 ? 's' : ''} ·{' '}
-                    {formatNumber(relicStats.radiant)} radieuse{relicStats.radiant > 1 ? 's' : ''} · import{' '}
-                    {formatDateTime(new Date(relicSnapshot.importedAt).toISOString())}
-                  </p>
-                </div>
-                <Button size="sm" variant="secondary" icon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />} onClick={() => goTo('#/relics')}>
-                  Analyser dans Reliques
-                </Button>
-              </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                {RELIC_TIERS.map((tier) => (
-                  <div key={tier} className="panel-soft rounded-xl p-3">
-                    <Badge tone={TIER_TONES[tier]}>{tier}</Badge>
-                    <p className="mt-2 font-display text-lg font-semibold leading-none text-slate-50">
-                      {formatNumber(relicStats.byTier[tier])}
-                    </p>
-                    <p className="mt-1 text-[10px] text-slate-500">reliques</p>
-                  </div>
-                ))}
-              </div>
-              <p className={cn('text-[11px] leading-relaxed text-slate-500')}>
-                La valeur en ducats, les chances de butin et le détail par raffinement sont calculés dans la page{' '}
-                <button type="button" onClick={() => goTo('#/relics')} className="font-medium text-gold-300 underline decoration-gold-400/30 underline-offset-2 hover:text-gold-200">
-                  Reliques
-                </button>
-                . L’inventaire de reliques est conservé en session et disparaît à la fermeture de l’application.
-              </p>
-            </Card>
-          )}
-        </section>
-      )}
     </div>
   );
 }

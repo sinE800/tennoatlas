@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 TennoScope contributors
+Copyright (c) 2026 TennoAtlas contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,14 +24,12 @@ SOFTWARE.
 
 Note relative aux éléments tiers
 
-Cette licence couvre le code source et la documentation de TennoScope.
+Cette licence couvre le code source et la documentation de TennoAtlas.
 Elle ne couvre pas les données, API, marques, images ou services tiers
 auxquels le logiciel accède (Warframe et ses contenus appartiennent à
-Digital Extremes ; WFCD / WarframeStatus, WFCD warframe-items, Warframe
-Market et AlecaFrame appartiennent à leurs auteurs respectifs et restent
-soumis à leurs propres licences et conditions d'utilisation).
+Digital Extremes ; WFCD / WarframeStatus, WFCD warframe-items et Warframe
+Market appartiennent à leurs auteurs respectifs et restent soumis à leurs
+propres licences et conditions d'utilisation).
 
-TennoScope est un projet communautaire indépendant. Il n'est ni affilié,
-ni approuvé, ni parrainé par Digital Extremes, AlecaFrame ou Warframe Market.
-Aucun code, élément graphique ou ressource propriétaire d'AlecaFrame n'est
-copié ou redistribué dans ce dépôt.
+TennoAtlas est un projet communautaire indépendant. Il n'est ni affilié,
+ni approuvé, ni parrainé par Digital Extremes ou Warframe Market.

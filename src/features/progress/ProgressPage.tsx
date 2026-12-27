@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Gem,
   Hammer,
   Lock,
   RefreshCw,
@@ -43,14 +42,12 @@ import {
   weaponCategoryBadge,
   weaponTypeLabel,
 } from '@/features/arsenal/arsenalModel';
-import { loadRelicSnapshot } from '@/features/relics/aleca';
 import {
   MAX_FOUNDRY_GOALS,
   buildRecipes,
   indexRecipes,
   summarizeGoals,
 } from '@/features/foundry/foundryModel';
-import { AlecaStatsCard } from './AlecaStatsCard';
 import {
   MAX_MASTERY_RANK,
   buildCollectionRows,
@@ -110,7 +107,6 @@ export default function ProgressPage() {
   const [showLocked, setShowLocked] = useState(false);
   const [visibleTargets, setVisibleTargets] = useState(TARGET_PAGE_SIZE);
   const [goalNotice, setGoalNotice] = useState<string | null>(null);
-  const [relicSnapshot] = useState(() => loadRelicSnapshot());
 
   const frames = framesQuery.data ?? [];
   const weapons = weaponsQuery.data ?? [];
@@ -169,8 +165,6 @@ export default function ProgressPage() {
   const readyJobs = jobs.filter((job) => job.completesAt <= now).length;
   const inventoryKeys = Object.keys(inventory).length;
   const inventoryUnits = Object.values(inventory).reduce((sum, value) => sum + value, 0);
-  const relicReferences = relicSnapshot?.entries.length ?? 0;
-  const relicTotal = relicSnapshot ? relicSnapshot.entries.reduce((sum, entry) => sum + entry.count, 0) : null;
   const remainingTargets = sortedTargets.length - visibleTargets;
   const targetFiltersActive = targetQuery.trim().length > 0 || targetKind !== 'all' || showLocked;
 
@@ -220,7 +214,7 @@ export default function ProgressPage() {
               </h2>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-400">
                 Estimez votre rang de maîtrise à partir de votre arsenal local, voyez ce qu’il vous reste à apprendre et réunissez
-                vos statistiques de collection — avec, en option, vos statistiques de compte AlecaFrame.
+                vos statistiques de collection.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Badge tone="mint" icon={<Lock className="h-3 w-3" aria-hidden="true" />}>
@@ -228,9 +222,6 @@ export default function ProgressPage() {
                 </Badge>
                 <Badge tone="neutral" icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}>
                   Codex WFCD
-                </Badge>
-                <Badge tone="violet" icon={<TrendingUp className="h-3 w-3" aria-hidden="true" />}>
-                  AlecaFrame facultatif
                 </Badge>
               </div>
             </div>
@@ -473,19 +464,6 @@ export default function ProgressPage() {
                 hint={`${formatNumber(readyJobs)} prête${readyJobs > 1 ? 's' : ''} · ${formatNumber(jobs.length - readyJobs)} en cours`}
                 icon={<Clock className="h-4 w-4" aria-hidden="true" />}
                 tone="ice"
-              />
-              <StatTile
-                label="Reliques importées"
-                value={relicTotal !== null ? formatNumber(relicTotal) : '—'}
-                hint={
-                  relicSnapshot
-                    ? relicSnapshot.isDemo
-                      ? 'Démo · session'
-                      : `Session AlecaFrame · ${formatNumber(relicReferences)} réf.`
-                    : 'aucune relique importée'
-                }
-                icon={<Gem className="h-4 w-4" aria-hidden="true" />}
-                tone={relicTotal !== null ? 'mint' : 'neutral'}
               />
               <StatTile
                 label="Veille marché"
@@ -763,13 +741,10 @@ export default function ProgressPage() {
         </Button>
       </div>
 
-      <AlecaStatsCard />
-
       <p className="flex items-start gap-2 px-0.5 text-[11px] leading-relaxed text-slate-500">
         <Lock className="mt-px h-3.5 w-3.5 shrink-0 text-mint-400/80" aria-hidden="true" />
         Les statistiques de collection proviennent de votre suivi local et de votre stock déclaré. Le rang de maîtrise est une
-        estimation sur le codex (hors Carte stellaire, junctions et intrinsèques). Seules les statistiques AlecaFrame, si vous
-        fournissez un jeton public, viennent d’un service tiers.
+        estimation sur le codex (hors Carte stellaire, junctions et intrinsèques).
       </p>
     </div>
   );

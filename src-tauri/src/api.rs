@@ -1,5 +1,5 @@
 //! Passerelle HTTP du bureau : liste blanche d'hôtes, cache TTL borné, délai maximal.
-//! Le jeton public AlecaFrame peut apparaître dans l'URL : aucune erreur réseau ne relaie l'URL.
+//! Les URL peuvent contenir des paramètres : aucune erreur réseau ne relaie l'URL.
 
 use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
@@ -15,7 +15,7 @@ use reqwest::{Client, Url};
 use serde::Serialize;
 use tauri::State;
 
-const USER_AGENT_VALUE: &str = "TennoScope/0.1 (compagnon communautaire Warframe)";
+const USER_AGENT_VALUE: &str = "TennoAtlas/0.1 (compagnon communautaire Warframe)";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 const DEFAULT_TTL_SECS: u64 = 60;
@@ -25,10 +25,9 @@ const MAX_CACHE_BYTES: usize = 64 * 1024 * 1024;
 const MAX_SINGLE_CACHE_BYTES: usize = 24 * 1024 * 1024;
 
 /// Hôtes HTTPS autorisés. Toute autre destination est refusée avant tout appel réseau.
-const ALLOWED_HOSTS: [&str; 4] = [
+const ALLOWED_HOSTS: [&str; 3] = [
     "api.warframestat.us",
     "api.warframe.market",
-    "stats.alecaframe.com",
     "cdn.jsdelivr.net",
 ];
 
@@ -111,7 +110,7 @@ fn validate_url(raw: &str) -> Result<Url, String> {
         .to_ascii_lowercase();
     if !ALLOWED_HOSTS.contains(&host.as_str()) {
         return Err(format!(
-            "Hôte non autorisé : {host}. Hôtes acceptés : WarframeStatus, Warframe Market, AlecaFrame Stats et jsDelivr (WFCD)."
+            "Hôte non autorisé : {host}. Hôtes acceptés : WarframeStatus, Warframe Market et jsDelivr (WFCD)."
         ));
     }
     if let Some(port) = url.port() {
@@ -164,7 +163,7 @@ fn is_textual(content_type: &str) -> bool {
 }
 
 fn network_error_message(error: &reqwest::Error) -> String {
-    // Ne jamais inclure l'URL : un jeton public peut y figurer.
+    // Ne jamais inclure l'URL : elle peut contenir des paramètres sensibles.
     if error.is_timeout() {
         "Délai dépassé : le service distant n'a pas répondu à temps.".to_string()
     } else if error.is_connect() {
@@ -287,7 +286,7 @@ pub async fn api_fetch(
         from_cache: false,
     };
 
-    // Seules les réponses 2xx sont mises en cache ; les erreurs (jeton invalide, 429…) restent relançables.
+    // Seules les réponses 2xx sont mises en cache ; les erreurs (429…) restent relançables.
     if ttl > 0 && (200..300).contains(&status) {
         store_in_cache(&state, key, &result, ttl);
     }
@@ -300,7 +299,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn accepte_les_quatre_hotes_https() {
+    fn accepte_les_trois_hotes_https() {
         for host in ALLOWED_HOSTS {
             let url = format!("https://{host}/chemin?x=1");
             assert!(validate_url(&url).is_ok(), "{host} devrait être accepté");

@@ -19,7 +19,9 @@ import {
 import { useAppStore, type OverlayPreferences, type PortableAppData } from '@/store/useAppStore';
 import { InlineFeedback, SettingsCard } from './SettingsControls';
 
-const EXPORT_APP_ID = 'TennoScope';
+const EXPORT_APP_ID = 'TennoAtlas';
+/** Les sauvegardes exportées par TennoScope 0.0.1 restent importables. */
+const LEGACY_EXPORT_APP_IDS = ['TennoScope'];
 const EXPORT_FORMAT_VERSION = 2;
 const MAX_IMPORT_BYTES = 1_000_000;
 
@@ -138,7 +140,7 @@ export function DataCard() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `tennoscope-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.download = `tennoatlas-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
       anchor.style.display = 'none';
       document.body.appendChild(anchor);
       anchor.click();
@@ -146,7 +148,7 @@ export function DataCard() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       setFeedback({
         tone: 'ok',
-        text: `Sauvegarde exportée : ${formatNumber(data.mastered?.length ?? 0)} objets maîtrisés, ${formatNumber(data.owned?.length ?? 0)} possédés, ${formatNumber(Object.keys(data.inventory ?? {}).length)} stocks, ${formatNumber(data.foundryGoals?.length ?? 0)} objectifs et ${formatNumber(data.foundryJobs?.length ?? 0)} fabrications en cours. Aucun jeton n’est inclus.`,
+        text: `Sauvegarde exportée : ${formatNumber(data.mastered?.length ?? 0)} objets maîtrisés, ${formatNumber(data.owned?.length ?? 0)} possédés, ${formatNumber(Object.keys(data.inventory ?? {}).length)} stocks, ${formatNumber(data.foundryGoals?.length ?? 0)} objectifs et ${formatNumber(data.foundryJobs?.length ?? 0)} fabrications en cours. Aucun secret n’est inclus.`,
       });
     } catch {
       setFeedback({ tone: 'error', text: 'L’export a échoué dans cet environnement. Réessayez depuis l’application de bureau.' });
@@ -160,7 +162,7 @@ export function DataCard() {
 
     setFeedback(null);
     if (file.size > MAX_IMPORT_BYTES) {
-      setFeedback({ tone: 'error', text: 'Fichier trop volumineux (1 Mo maximum). Vérifiez qu’il s’agit bien d’une sauvegarde TennoScope.' });
+      setFeedback({ tone: 'error', text: 'Fichier trop volumineux (1 Mo maximum). Vérifiez qu’il s’agit bien d’une sauvegarde TennoAtlas.' });
       return;
     }
 
@@ -174,11 +176,12 @@ export function DataCard() {
         throw new Error('Le fichier n’est pas un JSON valide.');
       }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('Ce fichier n’est pas une sauvegarde TennoScope valide.');
+        throw new Error('Ce fichier n’est pas une sauvegarde TennoAtlas valide.');
       }
       const record = parsed as Record<string, unknown>;
-      if (record.app !== EXPORT_APP_ID) {
-        throw new Error('Ce fichier n’est pas une sauvegarde TennoScope valide (application inconnue).');
+      const appId = typeof record.app === 'string' ? record.app : '';
+      if (appId !== EXPORT_APP_ID && !LEGACY_EXPORT_APP_IDS.includes(appId)) {
+        throw new Error('Ce fichier n’est pas une sauvegarde TennoAtlas valide (application inconnue).');
       }
       if (!record.data || typeof record.data !== 'object' || Array.isArray(record.data)) {
         throw new Error('La sauvegarde ne contient pas de données exploitables.');
@@ -195,7 +198,7 @@ export function DataCard() {
       setConfirm(null);
       setFeedback({
         tone: 'ok',
-        text: 'Sauvegarde importée : préférences et progression locale mises à jour. Les jetons AlecaFrame ne sont jamais importés.',
+        text: 'Sauvegarde importée : préférences et progression locale mises à jour.',
       });
     } catch (error) {
       setFeedback({ tone: 'error', text: safeErrorMessage(error) });
@@ -213,7 +216,7 @@ export function DataCard() {
       if (isDesktop()) void setOverlayClickThrough(false).catch(() => undefined);
       setFeedback({
         tone: 'ok',
-        text: 'Réglages et progression locale réinitialisés. Les jetons AlecaFrame de session sont gérés séparément dans Reliques.',
+        text: 'Réglages et progression locale réinitialisés.',
       });
     }
     setConfirm(null);
@@ -260,8 +263,7 @@ export function DataCard() {
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-mint-300" aria-hidden="true" />
         <span>
           Le fichier exporté contient uniquement vos préférences et votre progression locale (arsenal, inventaire, objectifs et
-          fabrications en cours). Il n’inclut aucun jeton AlecaFrame ni inventaire de reliques : ceux-ci restent en session et
-          disparaissent à la fermeture de l’application.
+          fabrications en cours). Aucun secret n’est inclus.
         </span>
       </div>
 
@@ -296,7 +298,7 @@ export function DataCard() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-slate-100">Tout réinitialiser</p>
             <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-              Progression et réglages. Les jetons de session sont gérés dans Reliques.
+              Progression et réglages.
             </p>
           </div>
           <Button
