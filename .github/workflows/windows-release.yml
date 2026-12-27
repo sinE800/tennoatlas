@@ -1,0 +1,83 @@
+name: Installateurs Windows
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release cible"
+        required: true
+        default: "v0.0.1"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.event.release.tag_name || inputs.tag || 'v0.0.1' }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Compiler TennoScope pour Windows
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || 'v0.0.1' }}
+    steps:
+      - name: Récupérer le code du tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || 'v0.0.1' }}
+
+      - name: Installer Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Installer Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Mettre en cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Compiler l'application et les installateurs
+        run: npm run desktop:build
+
+      - name: Vérifier les installateurs produits
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(src-tauri/target/release/bundle/msi/*.msi src-tauri/target/release/bundle/nsis/*.exe)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::Aucun installateur trouvé dans src-tauri/target/release/bundle"
+            exit 1
+          fi
+          printf '%s\n' "${files[@]}"
+
+      - name: Enregistrer les installateurs comme artefacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: tennoscope-windows-${{ env.RELEASE_TAG }}
+          path: |
+            src-tauri/target/release/bundle/msi/*.msi
+            src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+      - name: Joindre les installateurs à la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null
+          gh release upload "$RELEASE_TAG" \
+            src-tauri/target/release/bundle/msi/*.msi \
+            src-tauri/target/release/bundle/nsis/*.exe \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
