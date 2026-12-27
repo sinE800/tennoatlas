@@ -140,7 +140,7 @@ Raccourci global en mode bureau : **`Ctrl+Shift+O`** affiche ou masque la superp
 | `npm test` | Réussi — 8 fichiers, 50 tests (superposition, fissures, tableau de bord, marché, modèle de forge, magasin inventaire/forge et progression). |
 | Typage TypeScript global | Réussi. |
 | Backend Rust — `cargo fmt --check` | Réussi. |
-| Compilation Windows (GitHub Actions, `windows-latest`) | Réussie — installateurs `TennoAtlas_0.0.1_x64_en-US.msi` et `TennoAtlas_0.0.1_x64-setup.exe` joints à la release [v0.0.1](https://github.com/sinE800/tennoatlas/releases/tag/v0.0.1). |
+| Compilation Windows (GitHub Actions, `windows-latest`) | Réussie (run [52129721632](https://github.com/sinE800/tennoatlas/actions/runs/52129721632)) — installateurs `TennoAtlas_0.0.1_x64_en-US.msi` et `TennoAtlas_0.0.1_x64-setup.exe` joints à la release [v0.0.1](https://github.com/sinE800/tennoatlas/releases/tag/v0.0.1). |
 | Exécution réelle de Tauri sur Windows (fenêtre native, WebView2, superposition transparente, raccourci global, dialogue de fermeture Réduire/Quitter) | **Non vérifiée** dans l'environnement Linux sans affichage ; l'installateur n'a pas été lancé sur un poste Windows ici. |
 | Tests unitaires Rust (`cargo test`) | Non exécutés (cible croisée sans éditeur de liens). |
 
