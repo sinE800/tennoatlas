@@ -68,7 +68,7 @@ Autres éléments :
 - **Pas d'import automatique de l'inventaire Warframe.** Le stock, les objectifs et les fabrications sont déclarés à la main ; seuls l'inventaire de reliques et, en option, les statistiques de compte proviennent de l'API publique AlecaFrame avec un jeton créé par le joueur.
 - **Pas de sous-recettes dans la Forge.** L'API ne fournit pas les recettes des pièces (Châssis, Canon, etc.) : leurs composants sont à déclarer dans le stock. Le rang de maîtrise affiché est une estimation sur le codex (hors Carte stellaire, junctions, intrinsèques et compagnons).
 - **Valeur des reliques en ducats uniquement.** Pas d'estimation en platinium, ni prise en compte des crédits, de l'Endo ou des ressources.
-- **Pas de build Windows livré ici.** Le code de bureau est prêt et contrôlé en typage croisé, mais aucun installateur n'a été compilé dans l'environnement Linux de développement (voir [État des vérifications](#état-des-vérifications)).
+- **Pas de build Windows local ici.** Les installateurs Windows (NSIS et MSI) sont compilés par GitHub Actions sur `windows-latest` et joints à chaque release (voir [Application de bureau — Tauri 2](#application-de-bureau--tauri-2)).
 - **Pas d'hébergement web statique autonome.** Le mode navigateur s'appuie sur le proxy same-origin de Vite (`npm run dev` ou `npm run preview`) ; un simple serveur de fichiers sur `dist/` ne fournit pas ce proxy.
 - **Pas de superposition garantie en plein écran exclusif.** Utilisez Warframe en mode fenêtré ou sans bordure.
 
@@ -127,6 +127,8 @@ npm run desktop:build   # paquets de production (Tauri)
 
 Le build de production place ses artefacts sous `src-tauri/target/release/bundle/` (chemins exacts selon la cible choisie par Tauri). Le backend Rust se trouve dans `src-tauri/` ; sa configuration de fenêtres, de CSP et de paquets est dans `src-tauri/tauri.conf.json`.
 
+**Installateurs publiés.** Le workflow [`.github/workflows/windows-release.yml`](.github/workflows/windows-release.yml) compile TennoScope sur `windows-latest` à chaque publication de release (ou manuellement via `workflow_dispatch` avec le tag cible) et joint le MSI ainsi que l'installateur NSIS à la release GitHub. Pour installer TennoScope sans Node ni Rust, téléchargez `TennoScope_<version>_x64-setup.exe` (recommandé) ou `TennoScope_<version>_x64_en-US.msi` dans les [releases](https://github.com/sinE800/tennoscope/releases). WebView2 est déjà présent sur Windows 10/11 récent ; sinon l'installateur télécharge le composant. Les installateurs ne sont pas signés : SmartScreen peut afficher un avertissement.
+
 Raccourci global en mode bureau : **`Ctrl+Shift+O`** affiche ou masque la superposition. Si un autre logiciel occupe déjà ce raccourci, TennoScope démarre quand même et le signale dans la console.
 
 ## État des vérifications
@@ -141,8 +143,8 @@ Raccourci global en mode bureau : **`Ctrl+Shift+O`** affiche ou masque la superp
 | Typage TypeScript global | Réussi. |
 | Backend Rust — `cargo fmt --check` | Réussi. |
 | Backend Rust — `cargo check --target x86_64-pc-windows-msvc` | Réussi en vérification croisée (avec un tampon local pour `llvm-rc`, absent de la VM Linux). Ce n'est ni une liaison, ni un build Windows réel, ni un test d'exécution. |
-| Exécution réelle de Tauri sur Windows (fenêtre native, WebView2, superposition transparente, raccourci global) | **Non vérifiée** dans l'environnement Linux sans affichage. |
-| Installateur Windows | **Non compilé** ici. |
+| Compilation Windows (GitHub Actions, `windows-latest`) | Réussie le 27 décembre 2026 (run [52117924405](https://github.com/sinE800/tennoscope/actions/runs/52117924405)) — MSI `TennoScope_0.0.1_x64_en-US.msi` et installateur NSIS `TennoScope_0.0.1_x64-setup.exe` joints à la release [v0.0.1](https://github.com/sinE800/tennoscope/releases/tag/v0.0.1). |
+| Exécution réelle de Tauri sur Windows (fenêtre native, WebView2, superposition transparente, raccourci global) | **Non vérifiée** dans l'environnement Linux sans affichage ; l'installateur n'a pas été lancé sur un poste Windows ici. |
 | Jeton AlecaFrame réel | Le décodage/normalisation de l'inventaire de reliques et des statistiques publiques « Stats » est testé sur des charges synthétiques ; le parcours réel couvre le jeton invalide (reliques et Stats, HTTP 500) et le mode démo. Aucun jeton réel n'était disponible. |
 | Tests unitaires Rust (`cargo test`) | Non exécutés (cible croisée sans éditeur de liens). |
 
@@ -221,6 +223,9 @@ Les composants d'interface de base (`src/components/ui/`), le client HTTP (`src/
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── windows-release.yml # Compilation Windows et envoi des installateurs à la release
 ├── index.html                  # Entrée de l'application principale
 ├── overlay.html                # Entrée de la superposition (deuxième entrée Vite)
 ├── package.json                # Scripts et dépendances
