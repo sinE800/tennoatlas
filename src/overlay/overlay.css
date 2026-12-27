@@ -1,0 +1,84 @@
+/* Styles propres à overlay.html : fenêtre native transparente, aperçu navigateur centré. */
+
+html,
+body.overlay-body {
+  background: transparent !important;
+  min-height: 100%;
+}
+
+html:has(body.overlay-body) {
+  background: transparent !important;
+}
+
+body.overlay-body {
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+#overlay-root {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.overlay-root {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: 100vh;
+  height: 100dvh;
+  padding: 8px;
+}
+
+/* En navigateur, la popup n'a pas de jeu derrière elle : on offre un fond nocturne cohérent. */
+.overlay-root.is-browser {
+  padding: 10px;
+  background:
+    radial-gradient(900px 600px at 15% 0%, rgba(53, 183, 238, 0.16), transparent 60%),
+    radial-gradient(700px 500px at 90% 100%, rgba(209, 155, 74, 0.12), transparent 60%),
+    #050910;
+}
+
+.overlay-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 380px;
+  min-height: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 22px 60px -22px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.overlay-root.is-browser .overlay-frame {
+  max-width: 396px;
+}
+
+.overlay-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Zone de déplacement native : data-tauri-drag-region est posé sur l'en-tête. */
+.overlay-drag {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.overlay-drag:active {
+  cursor: grabbing;
+}
+
+/* L'aperçu navigateur ne doit pas afficher de barre de défilement disgracieuse. */
+.overlay-root.is-browser .overlay-content::-webkit-scrollbar {
+  width: 5px;
+}

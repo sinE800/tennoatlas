@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TennoScope",
+  "version": "0.0.1",
+  "identifier": "com.tennoscope.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:3002",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "TennoScope — Compagnon Warframe",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 1040,
+        "minHeight": 700,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": true,
+        "backgroundColor": "#050910"
+      },
+      {
+        "label": "overlay",
+        "title": "TennoScope — Superposition",
+        "url": "overlay.html",
+        "width": 396,
+        "height": 700,
+        "minWidth": 330,
+        "minHeight": 380,
+        "resizable": true,
+        "maximizable": false,
+        "minimizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "focus": false,
+        "visible": false,
+        "center": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' asset: http://asset.localhost data: blob: https://cdn.warframestat.us https://warframe.market; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "devCsp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:3002 http://localhost:3002; img-src 'self' asset: http://asset.localhost data: blob: https://cdn.warframestat.us https://warframe.market; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Utility",
+    "shortDescription": "Compagnon Warframe : monde en direct, fissures, marché, arsenal et reliques.",
+    "longDescription": "TennoScope réunit le monde en direct de Warframe, les fissures du Néant, le marché communautaire, l'arsenal et les reliques dans un compagnon de bureau moderne, avec une superposition toujours au premier plan.",
+    "copyright": "© 2026 TennoScope — projet communautaire non affilié à Digital Extremes.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
