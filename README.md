@@ -133,7 +133,7 @@ Raccourci global en mode bureau : **`Ctrl+Maj+O`** affiche ou masque la superpos
 
 ## État des vérifications
 
-État au moment de la rédaction de cette documentation (27 décembre 2026) :
+État au moment de la rédaction de cette documentation (30 décembre 2026) :
 
 | Vérification | Résultat |
 | --- | --- |
@@ -141,7 +141,7 @@ Raccourci global en mode bureau : **`Ctrl+Maj+O`** affiche ou masque la superpos
 | `npm test` | Réussi — 18 fichiers, 259 tests (superposition, fissures, monde et reset de la Sortie, tableau de bord, arsenal, marché, trading, ducats, planificateur platine/rang, connexion Warframe Market, modèle de forge, magasin inventaire/forge, progression, gestionnaire d'annonces, exécution séquentielle des écritures, modèle d'inventaire enrichi et import local/Warframe Market). |
 | Typage TypeScript global | Réussi. |
 | Backend Rust — `cargo fmt --check` | Réussi. |
-| Compilation Windows (GitHub Actions, `windows-latest`) | Réussie (run [52129721632](https://github.com/sinE800/tennoatlas/actions/runs/52129721632)) — installateurs `TennoAtlas_0.0.1_x64_en-US.msi` et `TennoAtlas_0.0.1_x64-setup.exe` joints à la release [v0.0.1](https://github.com/sinE800/tennoatlas/releases/tag/v0.0.1). |
+| Compilation Windows (GitHub Actions, `windows-latest`) | Réussie (run [52656745447](https://github.com/sinE800/tennoatlas/actions/runs/52656745447)) — installateurs `TennoAtlas_0.0.2_x64_en-US.msi` et `TennoAtlas_0.0.2_x64-setup.exe` joints à la release [v0.0.2](https://github.com/sinE800/tennoatlas/releases/tag/v0.0.2). |
 | Exécution réelle de Tauri sur Windows (fenêtre native, WebView2, superposition transparente, raccourci global, dialogue de fermeture Réduire/Quitter) | **Non vérifiée** dans l'environnement Linux sans affichage ; l'installateur n'a pas été lancé sur un poste Windows ici. |
 | Tests unitaires Rust (`cargo test`) | Non exécutés (cible croisée sans éditeur de liens). |
 

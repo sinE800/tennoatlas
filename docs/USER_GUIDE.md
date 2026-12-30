@@ -29,7 +29,7 @@ npm run desktop:dev     # essai en développement
 npm run desktop:build   # création des paquets
 ```
 
-> Les installateurs Windows sont compilés par GitHub Actions et joints à la release [v0.0.1](https://github.com/sinE800/tennoatlas/releases/tag/v0.0.1). Voir le [README](../README.md#application-de-bureau--tauri-2).
+> Les installateurs Windows sont compilés par GitHub Actions et joints à la release [v0.0.2](https://github.com/sinE800/tennoatlas/releases/tag/v0.0.2). Voir le [README](../README.md#application-de-bureau--tauri-2).
 
 ## 2. Premier lancement
 
