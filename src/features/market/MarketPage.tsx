@@ -42,7 +42,27 @@ import {
   type MarketCatalogItem,
 } from './marketApi';
 import { MarketDetail, MarketDetailSkeleton } from './MarketDetail';
+import { MarketAccountCard } from './MarketAccountCard';
 import { MarketWatchCompact } from './MarketWatchCompact';
+import { AutoTrader } from './trading/AutoTrader';
+import { BaroPlanner } from './trading/BaroPlanner';
+import { Ducanator } from './trading/Ducanator';
+import { DucatDeals } from './trading/DucatDeals';
+import { MarketPulse } from './trading/MarketPulse';
+import { OpportunityScanner } from './trading/OpportunityScanner';
+import { PlatinumPlanner } from './trading/PlatinumPlanner';
+import { PriceAlerts } from './trading/PriceAlerts';
+import { ProfitCalculator } from './trading/ProfitCalculator';
+import { RankupCalculator } from './trading/RankupCalculator';
+import { TradeJournal } from './trading/TradeJournal';
+import { TradingCoach } from './trading/TradingCoach';
+
+type MarketView = 'catalog' | 'trading';
+
+const VIEW_OPTIONS: SegmentOption<MarketView>[] = [
+  { value: 'catalog', label: 'Catalogue & veille' },
+  { value: 'trading', label: 'Trading & profits' },
+];
 
 type CategoryFilter = 'all' | 'sets' | 'warframes' | 'weapons' | 'mods' | 'relics' | 'arcanes';
 
@@ -62,7 +82,8 @@ const CATEGORY_FILTERS: Array<{
   {
     value: 'arcanes',
     label: 'Arcanes',
-    matches: (item) => item.tags?.includes('arcane_enhancement') ?? false,
+    matches: (item) =>
+      Boolean(item.tags?.includes('arcane_enhancement')) && !item.tags?.includes('mod'),
   },
 ];
 
@@ -103,6 +124,7 @@ export default function MarketPage() {
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<CategoryFilter>('all');
+  const [view, setView] = useState<MarketView>('catalog');
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -232,6 +254,14 @@ export default function MarketPage() {
     setFilter('all');
   };
 
+  const handleScannerSelect = (slug: string) => {
+    setSelectedSlug(slug);
+    setView('catalog');
+    window.setTimeout(() => {
+      detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
   const catalogEmpty = catalog.length === 0;
   const showGlobalError = catalogEmpty && catalogQuery.isError;
   const initialLoading = catalogEmpty && catalogQuery.isPending;
@@ -285,7 +315,7 @@ export default function MarketPage() {
         <div className="space-y-4 p-5 sm:p-6">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
             <Input
@@ -302,7 +332,7 @@ export default function MarketPage() {
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Effacer la recherche"
-                className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
+                className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -317,7 +347,7 @@ export default function MarketPage() {
               size="sm"
               ariaLabel="Filtrer les objets par catégorie"
             />
-            <p className="text-[11px] text-slate-500 xl:text-right">
+            <p className="text-[11px] text-slate-400 xl:text-right">
               {searching
                 ? 'Recherche…'
                 : needle
@@ -328,21 +358,70 @@ export default function MarketPage() {
         </div>
       </Card>
 
-      {/* Veille */}
-      <MarketWatchCompact limit={6} onSelect={handleSelect} />
+      {/* Compte Warframe Market */}
+      <MarketAccountCard onNotify={notify} />
 
-      {showGlobalError ? (
-        <Card>
-          <ErrorState
-            title="Catalogue Warframe Market indisponible"
-            message={`${safeErrorMessage(catalogQuery.error)} Vérifiez votre connexion puis réessayez.`}
-            onRetry={() => {
-              void catalogQuery.refetch();
-            }}
+      {/* Choix de vue : catalogue ou outils de trading */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedControl
+          options={VIEW_OPTIONS}
+          value={view}
+          onChange={setView}
+          size="sm"
+          ariaLabel="Choisir la vue du marché"
+        />
+        <p className="text-[11px] text-slate-400">
+          {view === 'catalog'
+            ? 'Prix en direct, fiche objet et veille.'
+            : 'Gestionnaire d’annonces, Ducanator, bonnes affaires, alertes, objectifs, Baro et radar du marché.'}
+        </p>
+      </div>
+
+      {view === 'trading' ? (
+        <div className="space-y-5">
+          <AutoTrader
+            catalog={catalog}
+            trackedSlugs={tracked.map((entry) => entry.slug)}
+            onSelect={handleScannerSelect}
+            onNotify={notify}
           />
-        </Card>
+          <Ducanator />
+          <DucatDeals onSelect={handleScannerSelect} onNotify={notify} />
+          <PriceAlerts onSelect={handleScannerSelect} />
+          <OpportunityScanner
+            catalog={catalog}
+            trackedSlugs={tracked.map((entry) => entry.slug)}
+            onSelect={handleScannerSelect}
+          />
+          <div className="grid items-start gap-5 xl:grid-cols-2">
+            <PlatinumPlanner />
+            <RankupCalculator />
+          </div>
+          <BaroPlanner />
+          <MarketPulse onSelect={handleScannerSelect} />
+          <div className="grid items-start gap-5 xl:grid-cols-2">
+            <ProfitCalculator onNotify={notify} />
+            <TradingCoach />
+          </div>
+          <TradeJournal />
+        </div>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(265px,0.78fr)_minmax(0,1.42fr)]">
+        <>
+          {/* Veille */}
+          <MarketWatchCompact limit={6} onSelect={handleSelect} />
+
+          {showGlobalError ? (
+            <Card>
+              <ErrorState
+                title="Catalogue Warframe Market indisponible"
+                message={`${safeErrorMessage(catalogQuery.error)} Vérifiez votre connexion puis réessayez.`}
+                onRetry={() => {
+                  void catalogQuery.refetch();
+                }}
+              />
+            </Card>
+          ) : (
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(265px,0.78fr)_minmax(0,1.42fr)]">
           {/* Catalogue */}
           <Card padded={false} className="flex max-h-[480px] min-h-[420px] flex-col overflow-hidden lg:max-h-[860px]">
             <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-3.5">
@@ -352,7 +431,7 @@ export default function MarketPage() {
                 </span>
                 <div className="min-w-0">
                   <h3 className="font-display text-sm font-semibold text-slate-100">Catalogue</h3>
-                  <p className="mt-0.5 truncate text-[11px] text-slate-500" aria-live="polite">
+                  <p className="mt-0.5 truncate text-[11px] text-slate-400" aria-live="polite">
                     {initialLoading
                       ? 'Chargement des objets…'
                       : `${formatNumber(filtered.length)} objet${filtered.length > 1 ? 's' : ''}${activeCategory.value !== 'all' ? ` · ${activeCategory.label}` : ''}`}
@@ -417,7 +496,7 @@ export default function MarketPage() {
                                 src={icon}
                                 alt=""
                                 className="h-full w-full object-contain p-1"
-                                fallback={<Gem className="h-4 w-4 text-slate-600" aria-hidden="true" />}
+                                fallback={<Gem className="h-4 w-4 text-slate-400" aria-hidden="true" />}
                               />
                             </span>
                             <span className="min-w-0 flex-1">
@@ -430,7 +509,7 @@ export default function MarketPage() {
                               >
                                 {name}
                               </span>
-                              <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] leading-tight text-slate-500">
+                              <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] leading-tight text-slate-400">
                                 <span>{kind}</span>
                                 {typeof item.ducats === 'number' && item.ducats > 0 && (
                                   <span className="inline-flex items-center gap-0.5 text-gold-400/90" title="Valeur en ducats">
@@ -447,7 +526,7 @@ export default function MarketPage() {
                                 'h-4 w-4 shrink-0 transition-transform',
                                 selected
                                   ? 'text-gold-300'
-                                  : '-translate-x-1 text-slate-600 group-hover:translate-x-0 group-hover:text-slate-400',
+                                  : '-translate-x-1 text-slate-400 group-hover:translate-x-0 group-hover:text-slate-400',
                               )}
                               aria-hidden="true"
                             />
@@ -466,7 +545,7 @@ export default function MarketPage() {
                               'mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors',
                               isTracked
                                 ? 'text-gold-300 hover:bg-gold-400/10 hover:text-gold-200'
-                                : 'text-slate-600 hover:bg-white/[0.06] hover:text-slate-300',
+                                : 'text-slate-400 hover:bg-white/[0.06] hover:text-slate-300',
                             )}
                           >
                             <Star
@@ -490,12 +569,12 @@ export default function MarketPage() {
                     >
                       Afficher {formatNumber(Math.min(PAGE_SIZE, filtered.length - visibleCount))} objets de
                       plus
-                      <span className="font-mono text-[10px] text-slate-500">
+                      <span className="font-mono text-[10px] text-slate-400">
                         {formatNumber(visibleCount)} / {formatNumber(filtered.length)}
                       </span>
                     </Button>
                   ) : (
-                    <p className="text-center text-[11px] text-slate-600">
+                    <p className="text-center text-[11px] text-slate-400">
                       Fin des résultats · {formatNumber(filtered.length)} objet
                       {filtered.length > 1 ? 's' : ''}
                     </p>
@@ -514,6 +593,7 @@ export default function MarketPage() {
                 catalogItem={selectedItem}
                 catalog={catalog}
                 onNotify={notify}
+                onSelect={handleSelect}
               />
             ) : initialLoading || catalogQuery.isPending ? (
               <MarketDetailSkeleton />
@@ -526,8 +606,10 @@ export default function MarketPage() {
                 />
               </Card>
             )}
-          </div>
-        </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Notification */}

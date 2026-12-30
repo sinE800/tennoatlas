@@ -69,19 +69,25 @@ export interface ToggleProps {
 
 export function Toggle({ checked, onChange, label, description, disabled = false }: ToggleProps) {
   const id = useId();
+  const descriptionId = `${id}-description`;
   return (
     <div className={cn('flex items-start justify-between gap-4', disabled && 'opacity-60')}>
       <div className="min-w-0">
         <p id={id} className="text-sm font-medium text-slate-100">
           {label}
         </p>
-        {description && <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{description}</p>}
+        {description && (
+          <p id={descriptionId} className="mt-0.5 text-xs leading-relaxed text-slate-400">
+            {description}
+          </p>
+        )}
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         aria-labelledby={id}
+        aria-describedby={description ? descriptionId : undefined}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(

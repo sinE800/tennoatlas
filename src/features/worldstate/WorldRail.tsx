@@ -2,7 +2,7 @@ import { ChevronRight, Gem, MapPin, RefreshCw, Swords, Ticket } from 'lucide-rea
 import { Badge, Card, ErrorState, Skeleton } from '@/components/ui';
 import { useNow } from '@/hooks/useNow';
 import { useAppStore } from '@/store/useAppStore';
-import { cn, formatClock, formatNumber } from '@/lib/utils';
+import { cn, formatClock, formatNumber, pluralize } from '@/lib/utils';
 import { getCycleVisual, TONE_STYLES } from './cycleVisuals';
 import {
   buildCycles,
@@ -19,7 +19,7 @@ import {
   type TraderSnapshot,
 } from './worldHelpers';
 import { useWorldstate } from './useWorldstate';
-import { missionTypeLabel } from '@/features/fissures/fissureModel';
+import { enemyLabel, missionTypeLabel } from '@/features/fissures/fissureModel';
 
 const PLATFORM_LABELS: Record<string, string> = {
   pc: 'PC',
@@ -30,7 +30,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 
 function MiniCycleCard({ cycle }: { cycle: CycleSnapshot }) {
   const { Icon, style } = getCycleVisual(cycle.kind, cycle.stateKey);
-  const countdown = cycle.endsAt === null ? '—' : cycle.remainingMs > 0 ? formatClock(cycle.remainingMs) : '0:00';
+  const countdown = cycle.endsAt === null ? '—' : cycle.isComplete ? '…' : formatClock(cycle.remainingMs);
   return (
     <div
       className={cn(
@@ -68,7 +68,7 @@ function ResetRow({ timer }: { timer: ResetTimer }) {
     <div className="flex items-center justify-between gap-3 rounded-lg px-1.5 py-1.5 odd:bg-white/[0.018]">
       <div className="min-w-0">
         <p className="truncate text-xs font-medium text-slate-200">{timer.label}</p>
-        <p className="truncate text-[10px] text-slate-500">{timer.description}</p>
+        <p className="truncate text-[10px] text-slate-400">{timer.description}</p>
       </div>
       <span className="shrink-0 font-mono text-[11px] text-slate-300 tabular-nums" title="Temps restant avant la réinitialisation">
         {formatClock(timer.remainingMs)}
@@ -110,19 +110,19 @@ function TraderRow({ trader }: { trader: TraderSnapshot }) {
             <p className="truncate pt-0.5 text-xs font-semibold text-slate-100">{trader.name}</p>
             <Badge tone={active ? accent.badge : upcoming ? 'ice' : 'neutral'}>{status}</Badge>
           </div>
-          <p className="mt-1 flex items-center gap-1 text-[10px] text-slate-500">
+          <p className="mt-1 flex items-center gap-1 text-[10px] text-slate-400">
             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{trader.location}</span>
           </p>
           {(active || upcoming) && (
             <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-slate-500">{active ? 'Repart dans' : 'Arrive dans'}</span>
+              <span className="text-[10px] text-slate-400">{active ? 'Repart dans' : 'Arrive dans'}</span>
               <span className="font-mono text-[11px] text-slate-200 tabular-nums">{formatClock(trader.remainingMs)}</span>
             </div>
           )}
           {active && trader.inventory.length > 0 && (
-            <p className="mt-1.5 text-[10px] text-slate-500">
-              {formatNumber(trader.inventory.length)} objets · {trader.currencyLabel}
+            <p className="mt-1.5 text-[10px] text-slate-400">
+              {pluralize(trader.inventory.length, 'objet')} · {trader.currencyLabel}
             </p>
           )}
         </div>
@@ -152,9 +152,9 @@ function FissurePreviewRow({ entry }: { entry: ActiveFissure }) {
             <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wider text-coral-400">Tempête</span>
           )}
         </span>
-        <span className="mt-0.5 block truncate text-[10px] text-slate-500">
+        <span className="mt-0.5 block truncate text-[10px] text-slate-400">
           {fissure.node || 'Nœud inconnu'}
-          {fissure.enemy ? ` · ${fissure.enemy}` : ''}
+          {fissure.enemy ? ` · ${enemyLabel(fissure.enemy)}` : ''}
         </span>
       </span>
       <span className="shrink-0 font-mono text-[11px] text-slate-300 tabular-nums">
@@ -219,7 +219,7 @@ export function WorldRail() {
 
   if (!data) {
     return (
-      <Card padded={false} className="p-4" aria-label="Tactique en direct indisponible">
+      <Card padded={false} className="p-4" role="status" aria-label="Tactique en direct indisponible">
         <ErrorState
           compact
           title="Tactique indisponible"
@@ -243,7 +243,7 @@ export function WorldRail() {
       : `Synchronisé ${formatAgo(lastUpdated, now)}`;
 
   return (
-    <div className="space-y-3.5" aria-label="Tactique en direct">
+    <div className="space-y-3.5" role="region" aria-label="Tactique en direct">
       <Card padded={false} className="overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-4">
           <div className="flex min-w-0 items-center gap-2">
@@ -337,19 +337,20 @@ export function WorldRail() {
               ))}
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-3 py-4 text-center text-[11px] text-slate-500">
+            <p className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-3 py-4 text-center text-[11px] text-slate-400">
               Aucune fissure active pour le moment.
             </p>
           )}
           {fissures.length > nextFissures.length && (
-            <p className="mt-1.5 px-2 text-[10px] text-slate-500">
-              + {fissures.length - nextFissures.length} autres fissures actives
+            <p className="mt-1.5 px-2 text-[10px] text-slate-400">
+              + {fissures.length - nextFissures.length}{' '}
+              {fissures.length - nextFissures.length > 1 ? 'autres fissures actives' : 'autre fissure active'}
             </p>
           )}
         </div>
       </Card>
 
-      <div className="flex items-center justify-between gap-2 px-1 text-[10px] text-slate-500">
+      <div className="flex items-center justify-between gap-2 px-1 text-[10px] text-slate-400">
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <span
             className={cn(
@@ -369,7 +370,7 @@ export function WorldRail() {
             </button>
           )}
         </span>
-        <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">
+        <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-400">
           {PLATFORM_LABELS[platform] ?? platform}
         </span>
       </div>

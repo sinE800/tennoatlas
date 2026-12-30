@@ -50,6 +50,7 @@ export const marketKeys = {
   top: (slug: string, rank?: number | null) =>
     ['market', 'top', slug, rank === undefined || rank === null ? 'any' : rank] as const,
   stats: (slug: string) => ['market', 'stats', slug] as const,
+  recent: (language: Language) => ['market', 'recent', language] as const,
 };
 
 export function marketHeaders(language: Language): Record<string, string> {
@@ -71,7 +72,10 @@ export async function fetchMarketCatalog(language: Language): Promise<MarketCata
   });
   const data = unwrapV2(payload);
   if (!Array.isArray(data)) throw new Error('Le catalogue Warframe Market est invalide.');
-  return data.filter((item): item is MarketCatalogItem => Boolean(item && typeof item.slug === 'string'));
+  const items = data.filter((item): item is MarketCatalogItem => Boolean(item && typeof item.slug === 'string'));
+  // Un catalogue vide est une erreur : sinon les écrans attendraient un catalogue qui n’arrivera jamais.
+  if (items.length === 0) throw new Error('Le catalogue Warframe Market est vide.');
+  return items;
 }
 
 export async function fetchMarketItem(slug: string, language: Language): Promise<MarketItemDetail> {
@@ -118,6 +122,18 @@ export async function fetchTopOrders(
     (a, b) => b.platinum - a.platinum || (b.quantity ?? 0) - (a.quantity ?? 0),
   );
   return { sell, buy };
+}
+
+/**
+ * Dernières annonces visibles (4 h, 500 max, joueurs en ligne uniquement).
+ * Une seule requête alimente le scanner ducats et le radar du marché.
+ */
+export async function fetchRecentOrders(language: Language): Promise<MarketOrder[]> {
+  const payload = await apiFetch<MarketEnvelope<MarketOrder[]>>(`${MARKET_BASE}/v2/orders/recent`, {
+    headers: marketHeaders(language),
+    ttlSeconds: 60,
+  });
+  return cleanOrders(unwrapV2(payload));
 }
 
 export async function fetchMarketStats(slug: string, language: Language): Promise<MarketStats> {
@@ -175,6 +191,18 @@ export function useTopOrders(
   });
 }
 
+export function useRecentOrders(options: { enabled?: boolean; refetchInterval?: number | false } = {}) {
+  const language = useAppStore((state) => state.language);
+  return useQuery<MarketOrder[], Error>({
+    queryKey: marketKeys.recent(language),
+    queryFn: () => fetchRecentOrders(language),
+    enabled: options.enabled ?? true,
+    staleTime: 60_000,
+    refetchInterval: options.refetchInterval ?? 120_000,
+    retry: 1,
+  });
+}
+
 export function useMarketStats(slug: string | null) {
   const language = useAppStore((state) => state.language);
   return useQuery<MarketStats, Error>({
@@ -213,9 +241,18 @@ function statPrice(point: MarketStatPoint): number | undefined {
   );
 }
 
-/** Résume les statistiques clôturées des dernières 48 heures. */
-export function summarizeMarketStats(stats: MarketStats | null | undefined): MarketStatsSummary {
+/**
+ * Résume les statistiques clôturées des dernières 48 heures.
+ * Pour un mod ou un arcane, passez `rank` : l'API mélange tous les rangs dans la même réponse
+ * (champ `mod_rank` par point) et seuls les points de ce rang sont retenus.
+ */
+export function summarizeMarketStats(
+  stats: MarketStats | null | undefined,
+  rank?: number | null,
+): MarketStatsSummary {
   const rawPoints = stats?.statistics_closed?.['48hours'] ?? [];
+  const rankFilter =
+    typeof rank === 'number' && Number.isFinite(rank) ? Math.max(0, Math.floor(rank)) : null;
   const points: Array<{ ts: number; price: number }> = [];
   let volume = 0;
   let min: number | null = null;
@@ -224,6 +261,10 @@ export function summarizeMarketStats(stats: MarketStats | null | undefined): Mar
 
   for (const point of rawPoints) {
     if (!point) continue;
+    if (rankFilter !== null) {
+      const pointRank = finiteNumber(point.mod_rank);
+      if (pointRank === undefined || Math.floor(pointRank) !== rankFilter) continue;
+    }
     const price = statPrice(point);
     if (price !== undefined && price > 0 && point.datetime) {
       const ts = Date.parse(point.datetime);

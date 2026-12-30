@@ -97,7 +97,7 @@ export function ArsenalCard({ entry, owned, mastered, onOpen, onToggleOwned, onT
           src={imageUrl}
           alt={item.name}
           className="relative z-[1] h-full w-full object-contain p-1.5 drop-shadow-[0_14px_20px_rgba(0,0,0,0.55)] transition-transform duration-300 ease-out group-hover:scale-[1.05]"
-          fallback={<span className="font-display text-lg font-semibold text-slate-500">{item.name.slice(0, 1)}</span>}
+          fallback={<span className="font-display text-lg font-semibold text-slate-400">{item.name.slice(0, 1)}</span>}
           fallbackClassName="relative z-[1] flex h-full w-full items-center justify-center"
         />
         {mastered && canMaster && (
@@ -125,7 +125,7 @@ export function ArsenalCard({ entry, owned, mastered, onOpen, onToggleOwned, onT
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
           {miniStats.map((stat) => (
             <span key={stat.label} className="inline-flex items-baseline gap-1 whitespace-nowrap">
-              <span className="text-slate-500">{stat.label}</span>
+              <span className="text-slate-400">{stat.label}</span>
               <span className={cn('font-mono text-[11px] font-medium text-slate-200', tone.accentClassName)}>
                 {stat.value}
               </span>
@@ -154,7 +154,7 @@ export function ArsenalCard({ entry, owned, mastered, onOpen, onToggleOwned, onT
               Maîtrisé
             </TogglePill>
           ) : (
-            <span className="text-[10px] font-medium text-slate-500">Non maîtrisable</span>
+            <span className="text-[10px] font-medium text-slate-400">Non maîtrisable</span>
           )}
         </div>
       </div>

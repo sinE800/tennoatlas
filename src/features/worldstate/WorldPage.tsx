@@ -102,7 +102,7 @@ function CycleCard({ cycle }: { cycle: CycleSnapshot }) {
               <h3 className="truncate font-display text-sm font-semibold leading-tight text-slate-100">
                 {cycle.label}
               </h3>
-              <p className="mt-0.5 truncate text-[10px] text-slate-500">{cycle.place}</p>
+              <p className="mt-0.5 truncate text-[10px] text-slate-400">{cycle.place}</p>
             </div>
           </div>
           <Badge tone={style.badge} dot className="shrink-0">
@@ -112,7 +112,7 @@ function CycleCard({ cycle }: { cycle: CycleSnapshot }) {
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
           <div className="min-w-0">
-            <p className="label-caps !tracking-[0.12em] !text-slate-500">
+            <p className="label-caps !tracking-[0.12em] !text-slate-400">
               {cycle.endsAt === null ? 'Cycle' : cycle.isComplete ? 'Rotation' : 'Fin dans'}
             </p>
             <p
@@ -136,7 +136,7 @@ function CycleCard({ cycle }: { cycle: CycleSnapshot }) {
           label={`Progression du cycle ${cycle.label}`}
         />
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-slate-500">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-slate-400">
           <span className="min-w-0 truncate">{cycle.hint}</span>
           {cycle.startsAt !== null && cycle.endsAt !== null && (
             <span className="shrink-0 font-mono tabular-nums">
@@ -149,7 +149,7 @@ function CycleCard({ cycle }: { cycle: CycleSnapshot }) {
           <div className="mt-3 space-y-2 border-t border-white/[0.06] pt-2.5">
             {cycle.choices.map((group) => (
               <div key={group.category} className="flex items-start gap-2 text-[10px]">
-                <span className="w-[52px] shrink-0 pt-0.5 font-medium uppercase tracking-wider text-slate-500">
+                <span className="w-[52px] shrink-0 pt-0.5 font-medium uppercase tracking-wider text-slate-400">
                   {group.label}
                 </span>
                 <span className="flex min-w-0 flex-wrap gap-1">
@@ -162,7 +162,7 @@ function CycleCard({ cycle }: { cycle: CycleSnapshot }) {
                     </span>
                   ))}
                   {group.choices.length > 5 && (
-                    <span className="px-1 py-0.5 text-slate-500">+{group.choices.length - 5}</span>
+                    <span className="px-1 py-0.5 text-slate-400">+{group.choices.length - 5}</span>
                   )}
                 </span>
               </div>
@@ -216,7 +216,7 @@ function NewsCard({ item }: { item: NewsView }) {
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Badge tone={visual.tone}>{item.category}</Badge>
           {item.dateMs !== null && (
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[10px] text-slate-400">
               {formatDateTime(new Date(item.dateMs).toISOString())}
             </span>
           )}
@@ -227,7 +227,7 @@ function NewsCard({ item }: { item: NewsView }) {
       </span>
       {item.link && (
         <ArrowUpRight
-          className="mt-1 h-4 w-4 shrink-0 text-slate-600 transition-colors group-hover:text-gold-300"
+          className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-gold-300"
           aria-hidden="true"
         />
       )}
@@ -404,7 +404,7 @@ export default function WorldPage() {
               </span>
               Système en direct
             </span>
-            <span className="text-[11px] text-slate-500">Synchronisé {formatAgo(lastUpdated, now)}</span>
+            <span className="text-[11px] text-slate-400">Synchronisé {formatAgo(lastUpdated, now)}</span>
             {isFetching && <span className="text-[11px] text-ice-300">Actualisation…</span>}
             {error && (
               <Badge tone="amber" dot>
@@ -574,7 +574,7 @@ export default function WorldPage() {
           title="Transmissions récentes"
           subtitle="Les dernières annonces officielles relayées par WarframeStatus."
           icon={<Newspaper className="h-5 w-5" />}
-          action={<Badge tone="neutral">{news.length} articles</Badge>}
+          action={<Badge tone="neutral">{news.length} {news.length > 1 ? 'articles' : 'article'}</Badge>}
         />
         {news.length === 0 ? (
           <Card padded={false} className="p-4">
@@ -590,7 +590,7 @@ export default function WorldPage() {
       </section>
 
       {/* Pied de section */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-white/[0.05] pt-4 text-[10px] text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-white/[0.05] pt-4 text-[10px] text-slate-400">
         <span>Source : WarframeStatus (WFCD) · horaires affichés dans votre fuseau local.</span>
         <span className="font-mono uppercase tracking-[0.12em]">
           {platform} · {world.buildLabel ? `build ${world.buildLabel}` : 'monde en direct'}

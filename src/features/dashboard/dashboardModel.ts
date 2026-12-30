@@ -107,7 +107,7 @@ export function resolveCycle(key: CycleKey, ws: Worldstate | undefined): CycleDi
       };
     }
     case 'duviri': {
-      const known = DUVIRI_STATES[rawState];
+      const known = Object.prototype.hasOwnProperty.call(DUVIRI_STATES, rawState) ? DUVIRI_STATES[rawState] : undefined;
       return {
         key,
         title: 'Duviri',
@@ -358,7 +358,8 @@ export function buildPriorities(ws: Worldstate | undefined, now: number): Priori
     !/^SolNode\d+$/i.test(arbitration.node)
   ) {
     const expiryTs = validTimestamp(arbitration.expiry);
-    const stillRunning = expiryTs === null || expiryTs > now;
+    // Sans expiration exploitable (date sentinelle), on n’affiche pas « En cours » pour toujours.
+    const stillRunning = expiryTs !== null && expiryTs > now;
     if (stillRunning) {
       items.push({
         id: 'arbitration',
@@ -376,7 +377,7 @@ export function buildPriorities(ws: Worldstate | undefined, now: number): Priori
   const steelPath = ws.steelPath;
   if (steelPath?.currentReward?.name) {
     const expiryTs = validTimestamp(steelPath.expiry);
-    if (expiryTs === null || expiryTs > now) {
+    if (expiryTs !== null && expiryTs > now) {
       const reward = steelPath.currentReward;
       items.push({
         id: 'steel-path',

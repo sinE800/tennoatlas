@@ -37,7 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'inventory',
     label: 'Inventaire',
     title: 'Inventaire',
-    description: 'Équipement possédé, ressources, composants et blueprints.',
+    description: 'Équipement, reliques, Prime, mods, arcanes, ressources et devises.',
     icon: Backpack,
   },
   {
@@ -72,7 +72,7 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'market',
     label: 'Marché',
     title: 'Marché',
-    description: 'Carnet d’ordres en direct, prix conseillés et objets suivis.',
+    description: 'Carnet d’ordres, outils de trading, veille et compte Warframe Market.',
     icon: Store,
   },
   {

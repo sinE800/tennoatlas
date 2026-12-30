@@ -12,7 +12,8 @@ import { WEAPON_CATEGORY_BADGES, normalizeForSearch } from '@/features/arsenal/a
  */
 
 export const RESOURCES_URL = 'https://cdn.jsdelivr.net/gh/WFCD/warframe-items@master/data/json/Resources.json';
-export const MAX_INVENTORY_COUNT = 1_000_000;
+export const MAX_INVENTORY_COUNT = 2_000_000_000;
+export const MAX_INVENTORY_ENTRIES = 5000;
 export const MAX_FOUNDRY_GOALS = 24;
 export const MAX_GOAL_QUANTITY = 99;
 export const MAX_CRAFT_QUANTITY = 10;
@@ -124,7 +125,7 @@ export interface FoundryJob {
   startedAt: number;
   completesAt: number;
   buildTimeSeconds: number;
-  /** Composants consommés pour cet exemplaire (hors blueprint réutilisable). */
+  /** Composants consommés pour cet exemplaire (blueprint compris). */
   consumed: FoundryConsumed[];
 }
 
@@ -209,7 +210,7 @@ function normalizeDrops(raw: unknown): ComponentDrop[] {
 
 /**
  * Un composant est :
- * - un blueprint (réutilisable) : catégorie « Components » et nom/identifiant « Blueprint » ;
+ * - un blueprint : catégorie « Components » et nom/identifiant « Blueprint » (consommé à la fabrication) ;
  * - une pièce (Châssis, Neuroptiques, Canon, autre arme requise…) : catégorie « Components »
  *   ou catégorie d'arme (ex. Furis requis pour fabriquer Afuris) ;
  * - une ressource ou un consommable (Forma, catalyseur, ressources…) dans les autres cas.
@@ -405,14 +406,14 @@ function normalizeQuantity(quantity: number): number {
 
 /**
  * Besoins pour fabriquer `quantity` exemplaires.
- * Un blueprint n'est requis qu'une fois (il est réutilisable et non consommé) ;
- * les pièces et ressources sont multipliées par la quantité.
+ * Un blueprint de Warframe ou d’arme est consommé à la fabrication : il est
+ * requis pour chaque exemplaire, comme les pièces et les ressources.
  */
 export function requiredForComponents(components: RecipeComponentLike[], quantity: number): Requirement[] {
   const qty = normalizeQuantity(quantity);
   const map = new Map<string, Requirement>();
   for (const component of components) {
-    const count = component.kind === 'blueprint' ? Math.max(1, Math.floor(component.count || 1)) : Math.max(1, Math.floor(component.count || 1)) * qty;
+    const count = Math.max(1, Math.floor(component.count || 1)) * qty;
     const previous = map.get(component.uniqueName);
     if (previous) {
       previous.count += count;
@@ -533,14 +534,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+const FORBIDDEN_INVENTORY_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
+
+export function isForbiddenInventoryKey(key: string): boolean {
+  return FORBIDDEN_INVENTORY_KEYS.has(key);
+}
+
 export function sanitizeInventory(input: unknown): Record<string, number> | undefined {
   if (!isRecord(input)) return undefined;
   const inventory: Record<string, number> = {};
   let count = 0;
   for (const [key, value] of Object.entries(input)) {
-    if (count >= 2000) break;
+    if (count >= MAX_INVENTORY_ENTRIES) break;
     const uniqueName = key.trim();
-    if (!uniqueName || uniqueName.length > 300) continue;
+    if (!uniqueName || uniqueName.length > 300 || isForbiddenInventoryKey(uniqueName)) continue;
     if (typeof value !== 'number' || !Number.isFinite(value)) continue;
     const quantity = Math.min(MAX_INVENTORY_COUNT, Math.floor(value));
     if (quantity <= 0) continue;
@@ -565,6 +572,7 @@ export function sanitizeFoundryGoals(input: unknown): FoundryGoal[] | undefined 
   if (!Array.isArray(input)) return undefined;
   const goals: FoundryGoal[] = [];
   const seen = new Set<string>();
+  const seenIds = new Set<string>();
   for (const entry of input) {
     if (goals.length >= MAX_FOUNDRY_GOALS) break;
     if (!isRecord(entry)) continue;
@@ -572,10 +580,11 @@ export function sanitizeFoundryGoals(input: unknown): FoundryGoal[] | undefined 
     const uniqueName = boundedText(entry.uniqueName, 300);
     const name = boundedText(entry.name, 120);
     const id = boundedText(entry.id, 120);
-    if (!kind || !uniqueName || !name || !id || seen.has(uniqueName)) continue;
+    if (!kind || !uniqueName || !name || !id || seen.has(uniqueName) || seenIds.has(id)) continue;
     const rawQuantity = typeof entry.quantity === 'number' && Number.isFinite(entry.quantity) ? Math.floor(entry.quantity) : 1;
     const addedAt = typeof entry.addedAt === 'number' && Number.isFinite(entry.addedAt) ? entry.addedAt : Date.now();
     seen.add(uniqueName);
+    seenIds.add(id);
     goals.push({
       id,
       uniqueName,
@@ -592,6 +601,7 @@ export function sanitizeFoundryGoals(input: unknown): FoundryGoal[] | undefined 
 export function sanitizeFoundryJobs(input: unknown): FoundryJob[] | undefined {
   if (!Array.isArray(input)) return undefined;
   const jobs: FoundryJob[] = [];
+  const seenIds = new Set<string>();
   for (const entry of input) {
     if (jobs.length >= MAX_FOUNDRY_JOBS) break;
     if (!isRecord(entry)) continue;
@@ -601,7 +611,8 @@ export function sanitizeFoundryJobs(input: unknown): FoundryJob[] | undefined {
     const id = boundedText(entry.id, 120);
     const startedAt = typeof entry.startedAt === 'number' && Number.isFinite(entry.startedAt) ? entry.startedAt : null;
     const completesAt = typeof entry.completesAt === 'number' && Number.isFinite(entry.completesAt) ? entry.completesAt : null;
-    if (!kind || !uniqueName || !name || !id || startedAt === null || completesAt === null) continue;
+    if (!kind || !uniqueName || !name || !id || seenIds.has(id) || startedAt === null || completesAt === null) continue;
+    seenIds.add(id);
     const buildTimeSeconds =
       typeof entry.buildTimeSeconds === 'number' && Number.isFinite(entry.buildTimeSeconds) && entry.buildTimeSeconds >= 0
         ? Math.round(entry.buildTimeSeconds)
@@ -613,7 +624,7 @@ export function sanitizeFoundryJobs(input: unknown): FoundryJob[] | undefined {
         const itemName = boundedText(item.name, 120);
         const itemKey = boundedText(item.uniqueName, 300);
         const count = typeof item.count === 'number' && Number.isFinite(item.count) ? Math.floor(item.count) : 0;
-        if (!itemName || !itemKey || count <= 0) continue;
+        if (!itemName || !itemKey || isForbiddenInventoryKey(itemKey) || count <= 0) continue;
         consumed.push({ uniqueName: itemKey, name: itemName, count: Math.min(MAX_INVENTORY_COUNT, count) });
       }
     }

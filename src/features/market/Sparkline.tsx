@@ -17,7 +17,7 @@ export function Sparkline({ points, className, width = 560, height = 132 }: Spar
   if (points.length < 2) {
     return (
       <div
-        className={cn('flex h-[132px] items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-slate-500', className)}
+        className={cn('flex h-[132px] items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-slate-400', className)}
       >
         Pas assez de données pour tracer la courbe.
       </div>

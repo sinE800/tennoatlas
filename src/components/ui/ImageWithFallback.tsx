@@ -1,4 +1,4 @@
-import { useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
+import { useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -18,16 +18,14 @@ export function ImageWithFallback({
   onError,
   ...props
 }: ImageWithFallbackProps) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
+  // Mémorise l'URL en échec : une nouvelle image s'affiche sans repasser par le secours.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const failed = Boolean(src) && failedSrc === src;
 
   if (!src || failed) {
     return (
       <div
-        className={cn('flex items-center justify-center text-slate-500', fallbackClassName ?? className)}
+        className={cn('flex items-center justify-center text-slate-400', fallbackClassName ?? className)}
         role="img"
         aria-label={alt}
       >
@@ -46,7 +44,7 @@ export function ImageWithFallback({
       draggable={false}
       referrerPolicy="no-referrer"
       onError={(event) => {
-        setFailed(true);
+        setFailedSrc(src ?? null);
         onError?.(event);
       }}
       {...props}

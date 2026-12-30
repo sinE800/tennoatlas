@@ -68,7 +68,17 @@ pub fn run() {
         .setup(move |app| {
             // Un raccourci déjà pris par un autre logiciel ne doit pas empêcher le démarrage.
             if let Err(error) = app.global_shortcut().register(setup_shortcut) {
-                eprintln!("TennoAtlas : raccourci global Ctrl+Shift+O indisponible ({error}).");
+                eprintln!("TennoAtlas : raccourci global Ctrl+Maj+O indisponible ({error}).");
+            }
+            // Alt+F4 ou fermeture demandée sur la superposition : la masquer au lieu de la détruire.
+            if let Some(overlay_window) = app.get_webview_window("overlay") {
+                let handle = overlay_window.clone();
+                overlay_window.on_window_event(move |event| {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        let _ = handle.hide();
+                    }
+                });
             }
             Ok(())
         })

@@ -182,7 +182,8 @@ export function normalizeCycleState(kind: CycleKind, cycle: Cycle | undefined): 
 
 export function cycleStateLabel(kind: CycleKind, stateKey: string): string {
   if (!stateKey) return 'Indisponible';
-  return CYCLE_STATE_LABELS[kind][stateKey] ?? capitalize(stateKey);
+  const labels = CYCLE_STATE_LABELS[kind];
+  return Object.prototype.hasOwnProperty.call(labels, stateKey) ? labels[stateKey] : capitalize(stateKey);
 }
 
 export function buildCycle(kind: CycleKind, world: Worldstate | undefined, now: number): CycleSnapshot {
@@ -198,7 +199,8 @@ export function buildCycle(kind: CycleKind, world: Worldstate | undefined, now: 
   const progress = totalMs > 0 && startsAt !== null ? clamp(((now - startsAt) / totalMs) * 100) : 0;
   const isComplete = endsAt !== null && endsAt <= now;
 
-  const choices: CycleChoiceGroup[] = (cycle?.choices ?? [])
+  const choices: CycleChoiceGroup[] = (Array.isArray(cycle?.choices) ? cycle.choices : [])
+    .filter((group) => Boolean(group && typeof group === 'object'))
     .map((group) => {
       const category = typeof group.category === 'string' ? group.category : '';
       const label = category === 'normal' ? 'Normal' : category === 'hard' ? 'Difficile' : capitalize(category);
@@ -218,7 +220,10 @@ export function buildCycle(kind: CycleKind, world: Worldstate | undefined, now: 
     place: meta.place,
     stateKey,
     stateLabel,
-    hint: CYCLE_HINTS[`${kind}:${stateKey}`] ?? (cycle ? 'Cycle en cours' : 'Données indisponibles'),
+    hint:
+      (Object.prototype.hasOwnProperty.call(CYCLE_HINTS, `${kind}:${stateKey}`)
+        ? CYCLE_HINTS[`${kind}:${stateKey}`]
+        : undefined) ?? (cycle ? 'Cycle en cours' : 'Données indisponibles'),
     startsAt,
     endsAt,
     remainingMs,
@@ -254,6 +259,44 @@ function nextUtcTime(now: number, hour: number, minute = 0): number {
   return candidate > now ? candidate : candidate + DAY_MS;
 }
 
+/**
+ * Les Sorties changent à 12:00 heure de l’Est (Canada) toute l’année :
+ * 17:00 UTC en hiver, 16:00 UTC pendant l’heure d’été nord-américaine
+ * (2e dimanche de mars 07:00 UTC → 1er dimanche de novembre 06:00 UTC).
+ */
+function nthSundayOfMonthUtc(year: number, monthIndex: number, nth: number): number {
+  const firstDay = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
+  const firstSunday = 1 + ((7 - firstDay) % 7);
+  return firstSunday + (nth - 1) * 7;
+}
+
+export function isEasternDaylightTime(now: number): boolean {
+  const year = new Date(now).getUTCFullYear();
+  const start = Date.UTC(year, 2, nthSundayOfMonthUtc(year, 2, 2), 7, 0, 0, 0);
+  const end = Date.UTC(year, 10, nthSundayOfMonthUtc(year, 10, 1), 6, 0, 0, 0);
+  return now >= start && now < end;
+}
+
+function sortieHourForUtcDate(year: number, monthIndex: number, day: number): number {
+  // On évalue l'heure d'été au moment de la réinitialisation (17:00 UTC) :
+  // le jour du changement d'heure, 12:00 heure de l'Est tombe déjà à 16:00 UTC.
+  return isEasternDaylightTime(Date.UTC(year, monthIndex, day, 17, 0, 0, 0)) ? 16 : 17;
+}
+
+function nextSortieResetUtc(now: number): number {
+  const date = new Date(now);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const day = date.getUTCDate();
+  const candidate = Date.UTC(year, month, day, sortieHourForUtcDate(year, month, day), 0, 0, 0);
+  if (candidate > now) return candidate;
+  const next = new Date(Date.UTC(year, month, day + 1));
+  const nextYear = next.getUTCFullYear();
+  const nextMonth = next.getUTCMonth();
+  const nextDay = next.getUTCDate();
+  return Date.UTC(nextYear, nextMonth, nextDay, sortieHourForUtcDate(nextYear, nextMonth, nextDay), 0, 0, 0);
+}
+
 function nextWeeklyResetUtc(now: number): number {
   const date = new Date(now);
   // 1 = lundi. Le reset hebdomadaire Warframe a lieu le lundi à 00:00 UTC.
@@ -265,7 +308,7 @@ function nextWeeklyResetUtc(now: number): number {
 
 export function getResetTimers(now: number): ResetTimer[] {
   const daily = nextUtcTime(now, 0);
-  const sortie = nextUtcTime(now, 17);
+  const sortie = nextSortieResetUtc(now);
   const weekly = nextWeeklyResetUtc(now);
   return [
     {
@@ -460,7 +503,7 @@ export function isArbitrationLive(arbitration: Arbitration | null | undefined, n
 export function isSteelPathLive(steelPath: SteelPath | null | undefined, now: number): boolean {
   if (!steelPath) return false;
   const endsAt = parseDateMs(steelPath.expiry);
-  return endsAt === null || endsAt > now;
+  return endsAt !== null && endsAt > now;
 }
 
 /* ------------------------------------------------------------------ */
@@ -474,19 +517,21 @@ interface ArchimedeaRawRisk {
   isHard?: boolean;
 }
 
+interface ArchimedeaRawMission {
+  faction?: string;
+  missionType?: string;
+  missionTypeKey?: string;
+  deviation?: { key?: string; name?: string; description?: string };
+  risks?: ArchimedeaRawRisk[];
+}
+
 interface ArchimedeaRaw {
   id?: string;
   activation?: string;
   expiry?: string;
   type?: string;
   typeKey?: string;
-  missions?: Array<{
-    faction?: string;
-    missionType?: string;
-    missionTypeKey?: string;
-    deviation?: { key?: string; name?: string; description?: string };
-    risks?: ArchimedeaRawRisk[];
-  }>;
+  missions?: ArchimedeaRawMission[];
   personalModifiers?: Array<{ key?: string; name?: string; description?: string }>;
 }
 
@@ -524,7 +569,9 @@ export function buildArchimedeas(world: Worldstate | undefined): ArchimedeaView[
     .filter((raw): raw is ArchimedeaRaw => Boolean(raw && typeof raw === 'object'))
     .map((raw, index) => {
       const compactCode = (raw.typeKey || raw.type || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const missions: ArchimedeaMissionView[] = (Array.isArray(raw.missions) ? raw.missions : []).map((mission) => {
+      const missions: ArchimedeaMissionView[] = (Array.isArray(raw.missions) ? raw.missions : [])
+        .filter((mission): mission is ArchimedeaRawMission => Boolean(mission && typeof mission === 'object'))
+        .map((mission) => {
         const risks = (Array.isArray(mission.risks) ? mission.risks : [])
           .filter((risk): risk is ArchimedeaRawRisk => Boolean(risk && (risk.name || risk.description)))
           .map((risk) => ({

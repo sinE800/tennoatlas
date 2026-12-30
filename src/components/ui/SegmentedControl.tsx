@@ -27,9 +27,12 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label={ariaLabel}
-      className={cn('inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.07] bg-black/25 p-1', className)}
+      className={cn(
+        'scroll-thin inline-flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/25 p-1',
+        className,
+      )}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -37,8 +40,7 @@ export function SegmentedControl<T extends string>({
           <button
             key={option.value}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
               'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition-all duration-150',

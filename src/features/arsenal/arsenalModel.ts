@@ -86,11 +86,29 @@ function toWarframeList(payload: unknown): WarframeItem[] {
     .map((entry) => ({ ...entry, abilities: Array.isArray(entry.abilities) ? entry.abilities : [] }));
 }
 
-function toWeaponList(payload: unknown): WeaponItem[] {
+/** Priorité d’une entrée en cas de doublon de nom : données de fabrication puis dégâts. */
+function weaponDuplicateScore(item: WeaponItem): number {
+  const hasBuildData =
+    (typeof item.buildPrice === 'number' && item.buildPrice > 0) ||
+    (Array.isArray(item.components) && item.components.length > 0);
+  const total = typeof item.damage?.total === 'number' && Number.isFinite(item.damage.total) ? item.damage.total : 0;
+  return (hasBuildData ? 1_000_000 : 0) + total;
+}
+
+export function toWeaponList(payload: unknown): WeaponItem[] {
   if (!Array.isArray(payload)) throw new Error('Le codex Armes a renvoyé une réponse inattendue.');
-  return payload.filter(
+  const valid = payload.filter(
     (entry): entry is WeaponItem => isRecord(entry) && typeof entry.uniqueName === 'string' && typeof entry.name === 'string',
   );
+  // Le codex contient des doublons (deux « Grimoire », variantes PvP de frappes Zaw) :
+  // on garde une seule entrée par nom, celle qui porte les données de fabrication.
+  const byName = new Map<string, WeaponItem>();
+  for (const item of valid) {
+    const key = normalizeForSearch(item.name);
+    const previous = byName.get(key);
+    if (!previous || weaponDuplicateScore(item) > weaponDuplicateScore(previous)) byName.set(key, item);
+  }
+  return [...byName.values()];
 }
 
 const ARSENAL_TTL_SECONDS = 24 * 60 * 60;
@@ -183,7 +201,27 @@ export const TRIGGER_LABELS: Record<string, string> = {
   HELD: 'Maintenu',
   DUPLEX: 'Duplex',
   MELEE: 'Mêlée',
+  ACTIVE: 'Actif',
   UNKNOWN: 'Inconnu',
+};
+
+/** L’API renvoie le déclencheur déjà localisé (FR ou EN, parfois composé). */
+const TRIGGER_ALIASES: Record<string, string> = {
+  auto: 'AUTO',
+  active: 'ACTIVE',
+  activee: 'ACTIVE',
+  semi: 'SEMI',
+  burst: 'BURST',
+  rafale: 'BURST',
+  'auto burst': 'BURST',
+  'rafale auto': 'BURST',
+  charge: 'CHARGE',
+  chargee: 'CHARGE',
+  held: 'HELD',
+  maintenue: 'HELD',
+  duplex: 'DUPLEX',
+  melee: 'MELEE',
+  unknown: 'UNKNOWN',
 };
 
 export function frameCategoryOf(item: WarframeItem): 'Warframes' | 'Archwing' {
@@ -205,8 +243,11 @@ export function weaponTypeLabel(type?: string): string {
 }
 
 export function triggerLabel(trigger?: string): string {
-  if (!trigger) return 'Inconnu';
-  return TRIGGER_LABELS[trigger.toUpperCase()] ?? trigger;
+  const raw = trigger?.trim();
+  if (!raw) return 'Inconnu';
+  const key = TRIGGER_ALIASES[normalizeForSearch(raw)];
+  if (key) return TRIGGER_LABELS[key];
+  return capitalize(raw);
 }
 
 export function entrySubtitle(entry: ArsenalEntry): string {
@@ -327,6 +368,7 @@ const DAMAGE_TYPES: Array<{ key: string; label: string; color: string }> = [
   { key: 'viral', label: 'Viral', color: '#f472b6' },
   { key: 'corrosive', label: 'Corrosif', color: '#a3e635' },
   { key: 'void', label: 'Vide', color: '#c4b5fd' },
+  { key: 'tau', label: 'Tau', color: '#f0abfc' },
   { key: 'true', label: 'Véritable', color: '#f1f5f9' },
 ];
 
@@ -340,6 +382,8 @@ export interface DamagePart {
 
 export function damageBreakdown(damage?: WeaponDamage): DamagePart[] {
   if (!damage) return [];
+  // Un total explicitement nul (composants Zaw) ne doit pas produire de fausse répartition.
+  if (typeof damage.total === 'number' && Number.isFinite(damage.total) && damage.total <= 0) return [];
   const raw = damage as Record<string, number | undefined>;
   const parts = DAMAGE_TYPES.map((type) => {
     const value = raw[type.key];
@@ -352,11 +396,13 @@ export function damageBreakdown(damage?: WeaponDamage): DamagePart[] {
 }
 
 export function weaponDamageTotal(item: WeaponItem): number | null {
-  if (typeof item.damage?.total === 'number' && Number.isFinite(item.damage.total) && item.damage.total > 0) {
-    return item.damage.total;
+  // Quand l’API fournit un total, c’est la seule référence : un total nul
+  // (composants Zaw) reste « — », même si une composante parasite vaut 0,5.
+  if (typeof item.damage?.total === 'number' && Number.isFinite(item.damage.total)) {
+    return item.damage.total > 0 ? item.damage.total : null;
   }
-  if (typeof item.totalDamage === 'number' && Number.isFinite(item.totalDamage) && item.totalDamage > 0) {
-    return item.totalDamage;
+  if (typeof item.totalDamage === 'number' && Number.isFinite(item.totalDamage)) {
+    return item.totalDamage > 0 ? item.totalDamage : null;
   }
   const total = damageBreakdown(item.damage).reduce((sum, part) => sum + part.value, 0);
   return total > 0 ? total : null;
@@ -444,7 +490,7 @@ export function filterAndSortEntries(
     if (filters.prime === 'standard' && isPrime) return false;
 
     const masteredItem = mastered.has(item.uniqueName);
-    if (filters.progress === 'mastered' && !masteredItem) return false;
+    if (filters.progress === 'mastered' && (!masteredItem || item.masterable === false)) return false;
     if (filters.progress === 'owned' && !owned.has(item.uniqueName)) return false;
     if (filters.progress === 'toMaster' && (item.masterable === false || masteredItem)) return false;
 

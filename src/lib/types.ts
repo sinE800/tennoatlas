@@ -361,6 +361,11 @@ export interface MarketOrder {
   quantity: number;
   perTrade?: number;
   rank?: number;
+  /** Raffinement des reliques (`intact`, `exceptional`, `flawless`, `radiant`). */
+  subtype?: string;
+  charges?: number;
+  amberStars?: number;
+  cyanStars?: number;
   visible?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -385,6 +390,8 @@ export interface MarketStatPoint {
   median?: number;
   moving_avg?: number;
   order_type?: string;
+  /** Rang du mod ou de l'arcane pour ce point (absent pour les objets sans rang). */
+  mod_rank?: number | null;
 }
 
 export interface MarketStats {
@@ -400,6 +407,29 @@ export interface MarketStats {
 
 export interface MarketRecentOrder extends MarketOrder {
   item?: MarketItem;
+}
+
+export interface MarketProfile {
+  id?: string;
+  ingameName: string;
+  slug?: string;
+  reputation?: number;
+  platform?: string;
+  crossplay?: boolean;
+  locale?: string;
+  status?: string;
+  avatar?: string | null;
+  about?: string;
+}
+
+export interface MarketCreateOrderInput {
+  itemId: string;
+  type: 'sell' | 'buy';
+  platinum: number;
+  quantity: number;
+  visible?: boolean;
+  rank?: number;
+  perTrade?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -463,7 +493,7 @@ export interface WarframeItem {
   skipBuildTimePrice?: number;
   maxLevelCap?: number;
   components?: CraftingComponent[];
-  aura?: string;
+  aura?: string | string[];
   polarities?: string[];
   sex?: string;
   wikiAvailable?: boolean;

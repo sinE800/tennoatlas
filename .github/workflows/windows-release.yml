@@ -8,14 +8,14 @@ on:
       tag:
         description: "Tag de la release cible"
         required: true
-        default: "v0.0.1"
+        default: "v0.0.2"
         type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: windows-release-${{ github.event.release.tag_name || inputs.tag || 'v0.0.1' }}
+  group: windows-release-${{ github.event.release.tag_name || inputs.tag || 'v0.0.2' }}
   cancel-in-progress: false
 
 jobs:
@@ -23,12 +23,12 @@ jobs:
     name: Compiler TennoAtlas pour Windows
     runs-on: windows-latest
     env:
-      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || 'v0.0.1' }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || 'v0.0.2' }}
     steps:
       - name: Récupérer le code du tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag || 'v0.0.1' }}
+          ref: ${{ github.event.release.tag_name || inputs.tag || 'v0.0.2' }}
 
       - name: Installer Node.js 24
         uses: actions/setup-node@v7

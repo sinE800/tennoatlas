@@ -90,7 +90,7 @@ export function SortiePanel({ sortie, now }: { sortie: Sortie | null; now: numbe
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <p className="text-sm font-medium text-slate-100">{mission.missionType || 'Mission'}</p>
-                  {mission.node && <p className="text-xs text-slate-500">{mission.node}</p>}
+                  {mission.node && <p className="text-xs text-slate-400">{mission.node}</p>}
                 </div>
                 {mission.modifier && (
                   <p className="mt-2 inline-flex w-fit items-center rounded-md border border-coral-400/20 bg-coral-400/[0.07] px-2 py-0.5 text-[10px] font-medium text-coral-400">
@@ -98,7 +98,7 @@ export function SortiePanel({ sortie, now }: { sortie: Sortie | null; now: numbe
                   </p>
                 )}
                 {mission.modifierDescription && (
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">{mission.modifierDescription}</p>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{mission.modifierDescription}</p>
                 )}
               </div>
             </div>
@@ -159,9 +159,9 @@ export function ArchonPanel({ archon, now }: { archon: Sortie | null; now: numbe
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <p className="text-sm font-medium text-slate-100">{mission.missionType || 'Mission'}</p>
-                  {mission.node && <p className="text-xs text-slate-500">{mission.node}</p>}
+                  {mission.node && <p className="text-xs text-slate-400">{mission.node}</p>}
                 </div>
-                {mission.faction && <p className="mt-1 text-[11px] text-slate-500">{mission.faction}</p>}
+                {mission.faction && <p className="mt-1 text-[11px] text-slate-400">{mission.faction}</p>}
               </div>
             </div>
           ))
@@ -209,7 +209,7 @@ export function ArbitrationPanel({
             </Badge>
             {arbitration.enemy && (
               <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
-                <Skull className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                <Skull className="h-3 w-3 text-slate-400" aria-hidden="true" />
                 {arbitration.enemy}
               </span>
             )}
@@ -292,7 +292,7 @@ export function SteelPathPanel({
               <div className="mt-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <p className="label-caps">Paliers de rotation</p>
-                  <span className="text-[10px] text-slate-500">{rotation.length} paliers</span>
+                  <span className="text-[10px] text-slate-400">{rotation.length} {rotation.length > 1 ? 'paliers' : 'palier'}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {rotation.map((reward, index) => {
@@ -311,7 +311,7 @@ export function SteelPathPanel({
                         title={`${reward.name} — ${formatNumber(reward.cost)} Essence d’acier`}
                       >
                         <span className="max-w-[190px] truncate">{reward.name}</span>
-                        <span className="shrink-0 font-mono text-[10px] text-slate-500">{formatNumber(reward.cost)}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-slate-400">{formatNumber(reward.cost)}</span>
                       </span>
                     );
                   })}
@@ -326,7 +326,7 @@ export function SteelPathPanel({
               </div>
             )}
 
-            <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-[10px] leading-relaxed text-slate-400">
               EA = Essence d’acier
               {evergreensCount > 0 ? ` · ${formatNumber(evergreensCount)} récompenses permanentes disponibles` : ''}
             </p>
@@ -409,13 +409,13 @@ export function ArchimedeaPanel({ items, now }: { items: ArchimedeaView[]; now: 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-xs text-slate-400">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-violet-300">{active.code}</span>
-            <span className="text-slate-600">·</span>
+            <span className="text-slate-400">·</span>
             <span>
               {active.missions.length} {active.missions.length > 1 ? 'missions' : 'mission'}
             </span>
           </p>
           {endsAt !== null && (
-            <span className="font-mono text-[10px] text-slate-500 tabular-nums" title="Temps restant">
+            <span className="font-mono text-[10px] text-slate-400 tabular-nums" title="Temps restant">
               {remaining > 0 ? formatLongDuration(remaining) : 'Mise à jour…'}
             </span>
           )}
@@ -436,7 +436,7 @@ export function ArchimedeaPanel({ items, now }: { items: ArchimedeaView[]; now: 
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-slate-100">{mission.missionType}</p>
-                    {mission.faction && <p className="truncate text-[10px] text-slate-500">{mission.faction}</p>}
+                    {mission.faction && <p className="truncate text-[10px] text-slate-400">{mission.faction}</p>}
                   </div>
                 </div>
 
@@ -486,7 +486,7 @@ export function ArchimedeaPanel({ items, now }: { items: ArchimedeaView[]; now: 
                 </span>
               </span>
               <ChevronDown
-                className="h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+                className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
             </summary>
@@ -494,7 +494,7 @@ export function ArchimedeaPanel({ items, now }: { items: ArchimedeaView[]; now: 
               {active.personalModifiers.map((modifier, index) => (
                 <div key={`${modifier.name}-${index}`} className="text-[11px] leading-relaxed">
                   <p className="font-medium text-slate-200">{modifier.name}</p>
-                  {modifier.description && <p className="mt-0.5 text-slate-500">{modifier.description}</p>}
+                  {modifier.description && <p className="mt-0.5 text-slate-400">{modifier.description}</p>}
                 </div>
               ))}
             </div>
@@ -544,7 +544,7 @@ export function TraderPanel({ trader, now }: { trader: TraderSnapshot; now: numb
                 <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                 {trader.location}
               </span>
-              <span className="text-slate-600">·</span>
+              <span className="text-slate-400">·</span>
               <span>{trader.currencyLabel}</span>
             </span>
           }
@@ -560,7 +560,7 @@ export function TraderPanel({ trader, now }: { trader: TraderSnapshot; now: numb
             <div className="min-w-0">
               <p className="label-caps">{active ? 'Présent encore' : 'Arrivée dans'}</p>
               {targetDate && (
-                <p className="mt-1 truncate text-[11px] text-slate-500">
+                <p className="mt-1 truncate text-[11px] text-slate-400">
                   {active ? 'Jusqu’au' : 'Le'} {formatDateTime(targetDate)}
                 </p>
               )}
@@ -592,7 +592,9 @@ export function TraderPanel({ trader, now }: { trader: TraderSnapshot; now: numb
           <>
             <div className="flex items-center justify-between gap-2">
               <p className="label-caps">Inventaire de la visite</p>
-              <Badge tone="neutral">{formatNumber(trader.inventory.length)} objets</Badge>
+              <Badge tone="neutral">
+                {formatNumber(trader.inventory.length)} {trader.inventory.length > 1 ? 'objets' : 'objet'}
+              </Badge>
             </div>
             <ul className="scroll-thin mt-2.5 max-h-[360px] space-y-0.5 overflow-y-auto pr-1">
               {trader.inventory.map((item, index) => (
@@ -613,18 +615,18 @@ export function TraderPanel({ trader, now }: { trader: TraderSnapshot; now: numb
                       </span>
                     )}
                     {!isVarzia && typeof item.credits === 'number' && item.credits > 0 && (
-                      <span className="text-slate-500" title={`${formatNumber(item.credits)} crédits`}>
+                      <span className="text-slate-400" title={`${formatNumber(item.credits)} crédits`}>
                         {formatCompact(item.credits)} cr.
                       </span>
                     )}
                     {(!item.ducats || item.ducats <= 0) && (isVarzia || !item.credits || item.credits <= 0) && (
-                      <span className="text-slate-600">—</span>
+                      <span className="text-slate-400">—</span>
                     )}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-2.5 text-[10px] leading-relaxed text-slate-500">
+            <p className="mt-2.5 text-[10px] leading-relaxed text-slate-400">
               {isVarzia
                 ? 'Tarifs affichés en Aya (Prime Resurgence).'
                 : 'Tarifs affichés en Ducats et crédits ; faites défiler pour voir tout l’inventaire.'}
@@ -654,7 +656,7 @@ function InvasionSide({ side, align }: { side: InvasionSideView; align: 'left' |
           />
         )}
         <p
-          className="min-w-0 truncate text-[10px] text-slate-500"
+          className="min-w-0 truncate text-[10px] text-slate-400"
           title={side.rewardSummary || 'Aucune récompense annoncée'}
         >
           {side.rewardSummary || 'Aucune récompense'}
@@ -693,7 +695,7 @@ export function InvasionsPanel({ invasions }: { invasions: InvasionView[] }) {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-slate-100">{view.node}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-slate-500">{view.desc}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-slate-400">{view.desc}</p>
                   </div>
                   <span className="shrink-0 font-mono text-xs font-medium text-ice-300 tabular-nums">
                     {Math.round(view.percent)} %
@@ -707,7 +709,7 @@ export function InvasionsPanel({ invasions }: { invasions: InvasionView[] }) {
                 />
                 <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-start gap-2">
                   <InvasionSide side={view.attacker} align="left" />
-                  <span className="pt-0.5 text-[9px] font-semibold uppercase tracking-widest text-slate-600">vs</span>
+                  <span className="pt-0.5 text-[9px] font-semibold uppercase tracking-widest text-slate-400">vs</span>
                   <InvasionSide side={view.defender} align="right" />
                 </div>
               </div>
@@ -759,13 +761,13 @@ export function AlertsPanel({ alerts, now }: { alerts: AlertView[]; now: number 
                 </div>
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
                   <span className="font-medium text-slate-300">{alert.missionType}</span>
-                  <span className="text-slate-600">·</span>
+                  <span className="text-slate-400">·</span>
                   <span>{alert.node}</span>
-                  <span className="text-slate-600">·</span>
+                  <span className="text-slate-400">·</span>
                   <span>{alert.faction}</span>
                   {alert.levels && (
                     <>
-                      <span className="text-slate-600">·</span>
+                      <span className="text-slate-400">·</span>
                       <span>{alert.levels}</span>
                     </>
                   )}
@@ -812,10 +814,10 @@ export function DealsPanel({ deals, now }: { deals: DealView[]; now: number }) {
                     <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="font-mono text-base font-medium text-gold-200">
                         {formatNumber(deal.salePrice)}{' '}
-                        <span className="font-sans text-[10px] text-slate-500">platinum</span>
+                        <span className="font-sans text-[10px] text-slate-400">platinum</span>
                       </span>
                       {deal.originalPrice !== null && (
-                        <span className="font-mono text-[11px] text-slate-500 line-through">
+                        <span className="font-mono text-[11px] text-slate-400 line-through">
                           {formatNumber(deal.originalPrice)}
                         </span>
                       )}
@@ -840,7 +842,7 @@ export function DealsPanel({ deals, now }: { deals: DealView[]; now: number }) {
                       barClassName="bg-gradient-to-r from-mint-500 to-mint-300"
                       label={`Stock écoulé pour ${deal.item}`}
                     />
-                    <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-500">
+                    <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-slate-400">
                       <span>
                         {formatNumber(deal.sold)} / {formatNumber(deal.total)} écoulés
                       </span>
@@ -888,7 +890,7 @@ export function SimarisPanel({ simaris }: { simaris: Worldstate['simaris'] }) {
         )}
       </div>
       {target && (
-        <p className="mt-2.5 text-[11px] leading-relaxed text-slate-500">
+        <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">
           Cible de synthèse quotidienne de Cephalon Simaris. Scannez-la avec le Scanner de synthèse pour progresser
           auprès du Cephalon.
         </p>
@@ -934,7 +936,7 @@ export function NightwavePanel({
                   icon={<CalendarClock className="h-3 w-3" />}
                   title="Temps restant avant la fin de la saison"
                 >
-                  <span className="text-slate-500">Fin dans</span>
+                  <span className="text-slate-400">Fin dans</span>
                   <LiveTimer endsAt={seasonEndsAt} now={now} className="font-mono" pendingLabel="…" />
                 </Badge>
               )}
@@ -966,7 +968,7 @@ export function NightwavePanel({
                     )}
                     {challenge.endsAt !== null && (
                       <span
-                        className="font-mono text-[10px] text-slate-500 tabular-nums"
+                        className="font-mono text-[10px] text-slate-400 tabular-nums"
                         title="Temps restant"
                       >
                         {challenge.remainingMs !== null && challenge.remainingMs > 0
@@ -977,7 +979,7 @@ export function NightwavePanel({
                   </div>
                 </div>
                 <p className="mt-2 text-sm font-medium leading-snug text-slate-100">{challenge.title}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{challenge.desc}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{challenge.desc}</p>
               </div>
             ))}
           </div>
@@ -1018,16 +1020,16 @@ export function EventsPanel({ events, now }: { events: EventView[]; now: number 
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{event.description}</p>
             )}
             {(event.node || event.faction) && (
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-500">
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[11px] text-slate-400">
                 {event.node && <span>{event.node}</span>}
-                {event.node && event.faction && <span className="text-slate-600">·</span>}
+                {event.node && event.faction && <span className="text-slate-400">·</span>}
                 {event.faction && <span>{event.faction}</span>}
               </p>
             )}
             {event.progress !== null && (
               <div className="mt-3">
                 <ProgressThin value={event.progress} barClassName="bg-gradient-to-r from-gold-500 to-gold-300" />
-                <p className="mt-1.5 text-right font-mono text-[10px] text-slate-500 tabular-nums">
+                <p className="mt-1.5 text-right font-mono text-[10px] text-slate-400 tabular-nums">
                   {Math.round(event.progress)} %
                 </p>
               </div>

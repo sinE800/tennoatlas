@@ -26,6 +26,7 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { openExternal } from '@/lib/desktop';
+import { PRIME_SET_PARTS } from '@/features/inventory/primeSetParts';
 import {
   cn,
   copyToClipboard,
@@ -52,13 +53,17 @@ import {
   type MarketCatalogItem,
 } from './marketApi';
 import { OrderList } from './OrderList';
+import { OrderTicket } from './OrderTicket';
+import { PriceAlertButton } from './PriceAlertButton';
 import { Sparkline } from './Sparkline';
+import { TradeInsights } from './TradeInsights';
 
 export interface MarketDetailProps {
   slug: string;
   catalogItem?: MarketCatalogItem;
   catalog: MarketCatalogItem[];
   onNotify: (message: string, tone?: 'success' | 'error') => void;
+  onSelect?: (slug: string) => void;
 }
 
 type TileTone = 'gold' | 'ice' | 'violet' | 'mint' | 'coral';
@@ -109,7 +114,7 @@ function formatPlatinum(value: number | null | undefined): string {
 }
 
 /** Fiche détaillée d'un objet : prix, carnet d'ordres, tendance et actions. */
-export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDetailProps) {
+export function MarketDetail({ slug, catalogItem, catalog, onNotify, onSelect }: MarketDetailProps) {
   const language = useAppStore((state) => state.language);
   const tracked = useAppStore((state) => state.tracked);
   const toggleTracked = useAppStore((state) => state.toggleTracked);
@@ -129,7 +134,11 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
   const topRank = maxRank !== undefined ? (rank ?? maxRank) : undefined;
   const topQuery = useTopOrders(slug, topRank);
   const statsQuery = useMarketStats(slug);
-  const statsSummary = useMemo(() => summarizeMarketStats(statsQuery.data), [statsQuery.data]);
+  // Mods et arcanes : la médiane 48 h et la courbe sont filtrées sur le rang affiché.
+  const statsSummary = useMemo(
+    () => summarizeMarketStats(statsQuery.data, topRank ?? null),
+    [statsQuery.data, topRank],
+  );
   const spread = useMemo(() => summarizeSpread(topQuery.data), [topQuery.data]);
 
   const itemName = marketItemName(detail, language) || humanizeSlug(slug);
@@ -143,21 +152,36 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
   const topLoading = topQuery.isPending && !topQuery.data;
   const statsLoading = statsQuery.isPending && !statsQuery.data;
 
+  // Pièces de l'ensemble avec leurs multiplicités (Dual Kamas : 2 lames, 1 plan, 2 manches).
   const partItems = useMemo(() => {
     const ids = detail?.setParts ?? [];
     if (ids.length === 0) return [];
     const byId = new Map(catalog.map((entry) => [entry.id, entry]));
+    const bySlug = new Map(catalog.map((entry) => [entry.slug, entry]));
+    const entries: { part: MarketCatalogItem; quantity: number }[] = [];
+    const known =
+      slug && Object.prototype.hasOwnProperty.call(PRIME_SET_PARTS, slug) ? PRIME_SET_PARTS[slug] : undefined;
+    if (known && known.length > 0) {
+      const counts = new Map<string, number>();
+      for (const partSlug of known) counts.set(partSlug, (counts.get(partSlug) ?? 0) + 1);
+      for (const [partSlug, quantity] of counts) {
+        const part = bySlug.get(partSlug);
+        // L'ensemble peut figurer dans sa propre liste de pièces : on l'exclut.
+        if (part && part.id !== detail?.id) entries.push({ part, quantity });
+      }
+      if (entries.length > 0) return entries;
+    }
     const seen = new Set<string>();
-    const parts: MarketCatalogItem[] = [];
     for (const id of ids) {
       const part = byId.get(id);
-      if (part && !seen.has(part.id)) {
+      if (part && part.id !== detail?.id && !seen.has(part.id)) {
         seen.add(part.id);
-        parts.push(part);
+        entries.push({ part, quantity: 1 });
       }
     }
-    return parts;
-  }, [catalog, detail?.setParts]);
+    return entries;
+  }, [catalog, detail?.id, detail?.setParts, slug]);
+  const partUnits = partItems.reduce((total, entry) => total + entry.quantity, 0);
 
   if (!detail && detailQuery.isPending) return <MarketDetailSkeleton />;
   if (!detail) {
@@ -258,10 +282,12 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
       value: statsSummary.median !== null ? `${formatNumber(statsSummary.median)} p` : null,
       hint:
         statsSummary.volume > 0
-          ? `${formatNumber(statsSummary.volume)} échanges${maxRank !== undefined ? ' · toutes variantes' : ''}`
+          ? `${formatNumber(statsSummary.volume)} échanges${topRank !== undefined ? ` · rang ${topRank}` : ''}`
           : statsQuery.isError
             ? 'Statistiques indisponibles'
-            : 'Aucun échange clôturé',
+            : topRank !== undefined
+              ? `Aucun échange au rang ${topRank}`
+              : 'Aucun échange clôturé',
       tone: 'violet',
       icon: <LineChart className="h-3.5 w-3.5" aria-hidden="true" />,
       loading: statsLoading,
@@ -302,7 +328,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
               src={iconUrl}
               alt={itemName}
               className="relative h-full w-full object-contain p-2 drop-shadow-[0_16px_26px_rgba(0,0,0,0.6)]"
-              fallback={<Gem className="h-10 w-10 text-slate-600" aria-hidden="true" />}
+              fallback={<Gem className="h-10 w-10 text-slate-400" aria-hidden="true" />}
             />
           </div>
 
@@ -344,7 +370,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
                 )}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-slate-500">Aucune description fournie pour cet objet.</p>
+              <p className="mt-2 text-sm text-slate-400">Aucune description fournie pour cet objet.</p>
             )}
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
@@ -362,7 +388,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
               )}
               {typeof detail.tradingTax === 'number' && detail.tradingTax > 0 && (
                 <span className="inline-flex items-center gap-1.5" title="Taxe d'échange">
-                  <Coins className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <Coins className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
                   Taxe {formatNumber(detail.tradingTax)} crédits
                 </span>
               )}
@@ -389,6 +415,15 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
               >
                 {isTracked ? 'Suivi' : 'Suivre le prix'}
               </Button>
+              <PriceAlertButton
+                slug={slug}
+                name={itemName}
+                icon={iconUrl || undefined}
+                rank={topRank}
+                bestAsk={spread.bestSell}
+                bestBid={spread.bestBuy}
+                onNotify={onNotify}
+              />
               <Button
                 size="sm"
                 variant="secondary"
@@ -428,7 +463,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           {tiles.map((tile) => (
             <div key={tile.label} className="panel-soft flex flex-col p-3.5">
               <div className="flex items-start justify-between gap-2">
-                <p className="label-caps !tracking-[0.1em] !text-slate-500">{tile.label}</p>
+                <p className="label-caps !tracking-[0.1em] !text-slate-400">{tile.label}</p>
                 <span
                   className={cn(
                     'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border',
@@ -445,14 +480,14 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
                   <p
                     className={cn(
                       'font-display text-xl font-semibold leading-tight',
-                      tile.value === null ? 'text-slate-600' : 'text-slate-50',
+                      tile.value === null ? 'text-slate-400' : 'text-slate-50',
                     )}
                   >
                     {tile.value ?? '—'}
                   </p>
                 )}
               </div>
-              <p className="mt-1.5 text-[11px] leading-snug text-slate-500">{tile.hint}</p>
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-400">{tile.hint}</p>
               {tile.copy && tile.copyLabel && (
                 <button
                   type="button"
@@ -474,7 +509,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           <div className="panel-soft flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-display text-sm font-semibold text-slate-100">Rang de l’objet</p>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <p className="mt-0.5 text-[11px] text-slate-400">
                 Prix et ordres affichés pour le rang {rank ?? maxRank}
                 {(rank ?? maxRank) === maxRank ? ' (max)' : ''}.
               </p>
@@ -508,8 +543,8 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           <div className="mb-1 flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-semibold text-slate-100">Tendance 48 h</h3>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Prix médian clôturé par heure{maxRank !== undefined ? ' · toutes variantes' : ''}
+              <p className="mt-0.5 text-[11px] text-slate-400">
+                Prix médian clôturé par heure{topRank !== undefined ? ` · rang ${topRank}` : ''}
               </p>
             </div>
             {statsSummary.median !== null && (
@@ -522,7 +557,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           ) : statsSummary.points.length >= 2 ? (
             <>
               <Sparkline points={statsSummary.points} className="mt-2" />
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
                 <span>
                   Min. {formatNumber(statsSummary.min)} p · Max. {formatNumber(statsSummary.max)} p
                 </span>
@@ -532,11 +567,13 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
               </div>
             </>
           ) : (
-            <div className="mt-3 flex h-[118px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/10 text-center text-xs text-slate-500">
-              <LineChart className="h-5 w-5 text-slate-600" aria-hidden="true" />
+            <div className="mt-3 flex h-[118px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/10 text-center text-xs text-slate-400">
+              <LineChart className="h-5 w-5 text-slate-400" aria-hidden="true" />
               {statsQuery.isError
                 ? 'Statistiques momentanément indisponibles.'
-                : 'Pas assez d’échanges clôturés sur 48 h pour tracer une tendance.'}
+                : topRank !== undefined
+                  ? `Pas assez d’échanges clôturés au rang ${topRank} sur 48 h pour tracer une tendance.`
+                  : 'Pas assez d’échanges clôturés sur 48 h pour tracer une tendance.'}
             </div>
           )}
         </div>
@@ -546,12 +583,12 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-100">Carnet d’ordres en direct</h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-slate-400">
                 Joueurs en ligne uniquement
                 {topRank !== undefined ? ` · rang ${topRank}${topRank === maxRank ? ' (max)' : ''}` : ''}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
               {topQuery.isFetching ? (
                 <>
                   <Loader2 className="h-3 w-3 animate-spin text-ice-400" aria-hidden="true" />
@@ -634,18 +671,39 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           )}
         </section>
 
+        {/* Analyses de trading : arbitrage d'ensemble, marge de rang, valeur en ducats */}
+        <TradeInsights
+          slug={slug}
+          detail={detail}
+          catalog={catalog}
+          bestAsk={spread.bestSell}
+          bestBid={spread.bestBuy}
+          onSelect={onSelect}
+        />
+
+        {/* Publication d'annonce (si connecté à Warframe Market) */}
+        <OrderTicket
+          itemId={detail.id}
+          itemName={itemName}
+          maxRank={maxRank}
+          bulkTradable={detail.bulkTradable}
+          bestAsk={spread.bestSell}
+          bestBid={spread.bestBuy}
+          onNotify={onNotify}
+        />
+
         {/* Composition d'ensemble */}
         {partItems.length > 1 && (
           <div className="panel-soft p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-display text-sm font-semibold text-slate-100">Composants de l’ensemble</h3>
-                <p className="mt-0.5 text-[11px] text-slate-500">Les pièces qui composent cet ensemble.</p>
+                <p className="mt-0.5 text-[11px] text-slate-400">Les pièces qui composent cet ensemble.</p>
               </div>
-              <Badge tone="gold">{partItems.length} pièces</Badge>
+              <Badge tone="gold">{partUnits} pièces</Badge>
             </div>
             <ul className="mt-3 flex flex-wrap gap-1.5">
-              {partItems.map((part) => (
+              {partItems.map(({ part, quantity }) => (
                 <li key={part.id}>
                   <span
                     className={cn(
@@ -657,6 +715,9 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
                   >
                     <Tag className="h-3 w-3 opacity-60" aria-hidden="true" />
                     {marketItemName(part, language)}
+                    {quantity > 1 && (
+                      <span className="font-mono text-gold-300">×{quantity}</span>
+                    )}
                   </span>
                 </li>
               ))}
@@ -664,7 +725,7 @@ export function MarketDetail({ slug, catalogItem, catalog, onNotify }: MarketDet
           </div>
         )}
 
-        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-600">
+        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
           <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           Prix indicatifs issus des ordres publics Warframe Market. Les échanges se font dans Warframe, sous
           votre responsabilité.

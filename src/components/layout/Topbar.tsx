@@ -27,7 +27,7 @@ export function Topbar({ tab, isFetching, onRefresh, onToggleOverlay }: TopbarPr
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500 xl:inline">
+              <span className="hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400 xl:inline">
                 TennoAtlas /
               </span>
               <h1 className="truncate font-display text-[19px] font-semibold tracking-tight text-slate-50 sm:text-[21px]">

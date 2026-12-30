@@ -52,7 +52,7 @@ export function MarketWatchCompact({ className, limit = 4, onSelect }: MarketWat
           </span>
           <div className="min-w-0">
             <h3 className="font-display text-sm font-semibold text-slate-100">Veille marché</h3>
-            <p className="mt-0.5 truncate text-[11px] text-slate-500">
+            <p className="mt-0.5 truncate text-[11px] text-slate-400">
               {tracked.length > 0
                 ? `${tracked.length} objet${tracked.length > 1 ? 's' : ''} suivi${tracked.length > 1 ? 's' : ''} · prix en direct`
                 : 'Votre liste de surveillance'}
@@ -70,12 +70,12 @@ export function MarketWatchCompact({ className, limit = 4, onSelect }: MarketWat
 
       {visible.length === 0 ? (
         <div className="flex flex-col items-start gap-3 px-5 py-5 sm:flex-row sm:items-center">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-500">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-400">
             <Star className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-slate-200">Aucun objet suivi pour l’instant</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+            <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
               Ouvrez le marché et cliquez sur l’étoile d’un objet pour suivre ici son prix d’achat et de
               vente.
             </p>
@@ -98,6 +98,7 @@ export function MarketWatchCompact({ className, limit = 4, onSelect }: MarketWat
               const loading =
                 (!catalogSettled && tracked.length > 0) || (query?.isPending && !top) || false;
               const failed = Boolean(query?.isError) && !top;
+              const maxRank = getMaxRank(catalogItem);
               const bestSell = top?.sell?.[0]?.platinum;
               const bestBuy = top?.buy?.[0]?.platinum;
               const hasPrices = bestSell !== undefined || bestBuy !== undefined;
@@ -111,7 +112,7 @@ export function MarketWatchCompact({ className, limit = 4, onSelect }: MarketWat
                       src={icon}
                       alt={name}
                       className="h-full w-full object-contain p-1"
-                      fallback={<Star className="h-4 w-4 text-slate-600" aria-hidden="true" />}
+                      fallback={<Star className="h-4 w-4 text-slate-400" aria-hidden="true" />}
                     />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -126,21 +127,29 @@ export function MarketWatchCompact({ className, limit = 4, onSelect }: MarketWat
                     ) : hasPrices ? (
                       <span
                         className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] leading-none"
-                        title="Achat : offre de vente la moins chère · Vente : offre d’achat la plus élevée"
+                        title={`Achat : offre de vente la moins chère · Vente : offre d’achat la plus élevée${maxRank !== undefined ? ` · rang ${maxRank}` : ''}`}
                       >
                         <span className="text-gold-300">
                           Achat {bestSell !== undefined ? `${formatNumber(bestSell)} p` : '—'}
                         </span>
-                        <span className="text-slate-600" aria-hidden="true">
+                        <span className="text-slate-400" aria-hidden="true">
                           ·
                         </span>
                         <span className="text-ice-300">
                           Vente {bestBuy !== undefined ? `${formatNumber(bestBuy)} p` : '—'}
                         </span>
+                        {maxRank !== undefined && (
+                          <>
+                            <span className="text-slate-400" aria-hidden="true">
+                              ·
+                            </span>
+                            <span className="text-slate-400">rang {maxRank}</span>
+                          </>
+                        )}
                       </span>
                     ) : (
                       <span
-                        className="mt-1.5 block truncate text-[10.5px] text-slate-500"
+                        className="mt-1.5 block truncate text-[10.5px] text-slate-400"
                         title={failed && query?.error ? query.error.message : undefined}
                       >
                         {failed ? 'Prix momentanément indisponibles' : 'Aucun ordre en ligne'}
@@ -187,7 +196,7 @@ export function MarketWatchCompact({ className, limit = 4, onSelect }: MarketWat
             })}
           </ul>
           {tracked.length > visible.length && (
-            <p className="px-5 pb-4 text-[11px] text-slate-500">
+            <p className="px-5 pb-4 text-[11px] text-slate-400">
               + {tracked.length - visible.length} autre{tracked.length - visible.length > 1 ? 's' : ''} objet
               {tracked.length - visible.length > 1 ? 's' : ''} suivi{tracked.length - visible.length > 1 ? 's' : ''} sur la page Marché.
             </p>

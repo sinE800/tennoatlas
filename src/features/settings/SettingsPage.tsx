@@ -50,7 +50,6 @@ function ProfileCard() {
   const trackedRef = useAppStore((state) => state.tracked);
   const masteredRef = useAppStore((state) => state.mastered);
   const ownedRef = useAppStore((state) => state.owned);
-  const overlayRef = useAppStore((state) => state.overlay);
 
   const [draftName, setDraftName] = useState(displayName);
   const [nameSaved, setNameSaved] = useState(false);
@@ -60,10 +59,12 @@ function ProfileCard() {
     setDraftName(displayName);
   }, [displayName]);
 
+  // Un import ou une réinitialisation remplace ces tableaux : on resynchronise le brouillon.
+  // Les réglages d'overlay n'entrent pas dans les dépendances pour ne pas effacer un pseudo en cours de saisie.
   useEffect(() => {
     setDraftName(useAppStore.getState().displayName);
     setNameSaved(false);
-  }, [favoritesRef, trackedRef, masteredRef, ownedRef, overlayRef]);
+  }, [favoritesRef, trackedRef, masteredRef, ownedRef]);
 
   useEffect(
     () => () => {
@@ -71,6 +72,10 @@ function ProfileCard() {
     },
     [],
   );
+
+  const refreshOptions = REFRESH_OPTIONS.some((option) => option.value === refreshSeconds)
+    ? REFRESH_OPTIONS
+    : [...REFRESH_OPTIONS, { value: refreshSeconds, label: `${refreshSeconds} secondes` }].sort((a, b) => a.value - b.value);
 
   const trimmed = draftName.trim();
   const dirty = trimmed !== displayName;
@@ -125,7 +130,7 @@ function ProfileCard() {
             {!dirty && nameSaved ? 'Enregistré' : 'Enregistrer'}
           </Button>
         </div>
-        <p id="settings-display-name-help" className="text-[11px] leading-relaxed text-slate-500">
+        <p id="settings-display-name-help" className="text-[11px] leading-relaxed text-slate-400">
           Utilisé pour vous accueillir sur le tableau de bord. 32 caractères maximum, conservé uniquement sur cet appareil.
         </p>
         {!dirty && nameSaved && (
@@ -177,7 +182,7 @@ function ProfileCard() {
 
       <SettingRow
         label="Rafraîchissement automatique"
-        description="Intervalle de mise à jour du monde en direct, des fissures et du marché."
+        description="Intervalle de mise à jour du monde en direct et des fissures."
         htmlFor="settings-refresh"
       >
         <Select
@@ -186,7 +191,7 @@ function ProfileCard() {
           onChange={(event) => setRefreshSeconds(Number(event.target.value))}
           className="w-full"
         >
-          {REFRESH_OPTIONS.map((option) => (
+          {refreshOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
@@ -210,7 +215,7 @@ function AboutCard() {
       description="Compagnon de bureau communautaire pour Warframe, pensé pour aller vite sans toucher au jeu."
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone="gold">Version 0.0.1</Badge>
+        <Badge tone="gold">Version 0.0.2</Badge>
         <Badge tone="neutral">Tauri 2 · Rust</Badge>
         <Badge tone="neutral">React 19 · TypeScript</Badge>
         <Badge tone="neutral">API publiques</Badge>

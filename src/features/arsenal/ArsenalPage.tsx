@@ -94,7 +94,7 @@ function MiniProgress({
 }) {
   return (
     <div className="panel-soft min-w-0 rounded-xl p-2 sm:p-3">
-      <p className="label-caps truncate text-[8px] tracking-[0.1em] text-slate-500 sm:text-[9px] sm:tracking-[0.12em]">{label}</p>
+      <p className="label-caps truncate text-[8px] tracking-[0.1em] text-slate-400 sm:text-[9px] sm:tracking-[0.12em]">{label}</p>
       <p className="mt-1 truncate font-display text-[13px] font-semibold leading-tight text-slate-50 sm:text-[15px]">{value}</p>
       <ProgressBar
         value={percent}
@@ -192,7 +192,7 @@ function ArsenalHero({
                   <p className="font-mono text-xs text-slate-300">
                     {formatNumber(stats.masteredTotal)} / {formatNumber(stats.totalMasterable)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">objets maîtrisés</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">objets maîtrisés</p>
                 </div>
               </div>
 
@@ -224,7 +224,7 @@ function ArsenalHero({
                 />
               </div>
 
-              <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
+              <p className="mt-3.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
                 <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                 Enregistré uniquement dans votre navigateur. Aucune donnée de compte n’est lue ni envoyée.
               </p>
@@ -233,7 +233,7 @@ function ArsenalHero({
             <div className="flex flex-col items-start gap-1.5">
               <p className="label-caps text-slate-400">Progression locale</p>
               <p className="text-sm text-slate-300">La progression sera disponible dès que le codex sera chargé.</p>
-              <p className="text-xs leading-relaxed text-slate-500">
+              <p className="text-xs leading-relaxed text-slate-400">
                 Les listes Warframes et Armes sont nécessaires au calcul. Utilisez « Réessayer » dans la liste pour
                 relancer le chargement.
               </p>
@@ -270,7 +270,7 @@ function CategoryChip({
     >
       {label}
       {typeof count === 'number' && (
-        <span className={cn('font-mono text-[10px]', active ? 'text-ice-300/70' : 'text-slate-600')}>
+        <span className={cn('font-mono text-[10px]', active ? 'text-ice-300/70' : 'text-slate-400')}>
           {formatNumber(count)}
         </span>
       )}
@@ -493,7 +493,7 @@ export default function ArsenalPage() {
         <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
               aria-hidden="true"
             />
             <Input
@@ -511,7 +511,7 @@ export default function ArsenalPage() {
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Effacer la recherche"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -603,13 +603,13 @@ export default function ArsenalPage() {
               <span className="font-semibold text-slate-200">{formatNumber(filtered.length)}</span>{' '}
               {filtered.length > 1 ? 'résultats' : 'résultat'}
             </span>
-            <span className="text-slate-600" aria-hidden="true">
+            <span className="text-slate-400" aria-hidden="true">
               ·
             </span>
             <span>{tab === 'warframes' ? 'Warframes & Archwings' : 'Armes'}</span>
             {filtered.length > 0 && (
               <>
-                <span className="text-slate-600" aria-hidden="true">
+                <span className="text-slate-400" aria-hidden="true">
                   ·
                 </span>
                 <span>
@@ -619,7 +619,7 @@ export default function ArsenalPage() {
             )}
           </p>
           {activeQuery.isFetching && (
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
               <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
               Actualisation…
             </span>
@@ -691,7 +691,7 @@ export default function ArsenalPage() {
                 onClick={() => setVisible((count) => count + PAGE_SIZE)}
               >
                 Afficher plus
-                <span className="ml-1 font-mono text-[11px] text-slate-500">
+                <span className="ml-1 font-mono text-[11px] text-slate-400">
                   · {formatNumber(remaining)} {remaining > 1 ? 'restantes' : 'restante'}
                 </span>
               </Button>

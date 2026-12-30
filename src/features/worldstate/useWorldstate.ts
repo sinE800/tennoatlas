@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/http';
 import type { Cycle, Language, Platform, Worldstate } from '@/lib/types';
 import { useAppStore } from '@/store/useAppStore';
@@ -64,7 +64,6 @@ export function useWorldstate(): UseWorldstateResult {
     refetchInterval: (query) => nextRefreshDelay(query.state.data, Math.max(15, refreshSeconds) * 1000),
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
-    placeholderData: keepPreviousData,
     retry: 1,
   });
 

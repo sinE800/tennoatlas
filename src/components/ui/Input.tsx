@@ -2,7 +2,7 @@ import { forwardRef, type InputHTMLAttributes, type SelectHTMLAttributes } from 
 import { cn } from '@/lib/utils';
 
 const FIELD_CLASS =
-  'h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-ice-400/50 focus:bg-white/[0.06] focus:ring-2 focus:ring-ice-400/10 disabled:cursor-not-allowed disabled:opacity-50';
+  'h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-slate-100 placeholder:text-slate-400 transition focus:border-ice-400/60 focus:bg-white/[0.06] focus:ring-2 focus:ring-ice-400/25 disabled:cursor-not-allowed disabled:opacity-50';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;

@@ -102,13 +102,13 @@ function RecipeCard({
         inGoal && 'border-gold-400/25 bg-gold-400/[0.025]',
       )}
     >
-      <button type="button" onClick={onOpen} className="flex flex-1 items-start gap-3 p-3.5 text-left focus-visible:outline-none">
+      <button type="button" onClick={onOpen} className="flex flex-1 items-start gap-3 rounded-t-2xl p-3.5 text-left focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ice-300/70">
         <div className="flex h-[92px] w-[74px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.025]">
           <ImageWithFallback
             src={warframeImageUrl(recipe.imageName)}
             alt=""
             className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover:scale-[1.04]"
-            fallback={<span className="font-display text-lg font-semibold text-slate-500">{recipe.name.slice(0, 1)}</span>}
+            fallback={<span className="font-display text-lg font-semibold text-slate-400">{recipe.name.slice(0, 1)}</span>}
             fallbackClassName="flex h-full w-full items-center justify-center"
           />
         </div>
@@ -119,7 +119,7 @@ function RecipeCard({
             <Badge tone="neutral">MR {formatNumber(recipe.masteryReq)}</Badge>
           </div>
           <p className="mt-2 font-display text-[15px] font-semibold leading-tight text-slate-50">{recipe.name}</p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-500">
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
             {recipe.credits !== null && <span>{formatNumber(recipe.credits)} crédits</span>}
             {recipe.credits !== null && buildTimeLabel !== null && (
               <span className="text-slate-700" aria-hidden="true">
@@ -180,7 +180,7 @@ function JobCard({
             src={warframeImageUrl(job.imageName)}
             alt=""
             className="h-full w-full object-contain p-1.5"
-            fallback={<Hammer className="h-5 w-5 text-slate-500" aria-hidden="true" />}
+            fallback={<Hammer className="h-5 w-5 text-slate-400" aria-hidden="true" />}
             fallbackClassName="flex h-full w-full items-center justify-center"
           />
         </div>
@@ -200,7 +200,7 @@ function JobCard({
           <p className="mt-2 truncate font-display text-[15px] font-semibold leading-tight text-slate-50" title={job.name}>
             {job.name}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500" aria-live="polite">
+          <p className="mt-1 text-[11px] text-slate-400">
             {state.ready ? 'Chronomètre terminé · à récupérer' : `Prête dans ${formatDuration(state.remainingMs)}`}
           </p>
         </div>
@@ -488,7 +488,7 @@ export default function FoundryPage() {
                   barClassName="bg-gradient-to-r from-ice-400 via-gold-300 to-gold-400"
                   label="Stock réuni pour vos objectifs"
                 />
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
                   {goalSummary.missingComponents === 0
                     ? 'Tous les composants de vos objectifs sont en stock.'
                     : `${formatNumber(goalSummary.coveredComponents)} composant${goalSummary.coveredComponents > 1 ? 's' : ''} sur ${formatNumber(goalSummary.totalComponents)} réunis (${Math.round(goalSummary.percent)} % des unités nécessaires).`}
@@ -531,7 +531,7 @@ export default function FoundryPage() {
                 Fabrications en cours
               </h2>
             </div>
-            <p className="text-[11px] text-slate-500">Non synchronisé avec le jeu · récupération manuelle</p>
+            <p className="text-[11px] text-slate-400">Non synchronisé avec le jeu · récupération manuelle</p>
           </div>
           <div className="grid gap-3" style={GRID_STYLE}>
             {sortedJobs.map((job) => (
@@ -556,7 +556,7 @@ export default function FoundryPage() {
               Ce qu’il vous manque
             </h2>
           </div>
-          <p className="text-[11px] text-slate-500">Besoins cumulés de vos objectifs, comparés à votre stock</p>
+          <p className="text-[11px] text-slate-400">Besoins cumulés de vos objectifs, comparés à votre stock</p>
         </div>
 
         <Card className="p-4 sm:p-5">
@@ -586,7 +586,7 @@ export default function FoundryPage() {
                       {formatNumber(goalSummary.coveredComponents)} / {formatNumber(goalSummary.totalComponents)}
                     </span>{' '}
                     composants réunis
-                    <span className="mx-1.5 text-slate-600" aria-hidden="true">
+                    <span className="mx-1.5 text-slate-400" aria-hidden="true">
                       ·
                     </span>
                     {formatNumber(goalSummary.goalCount)} objectif{goalSummary.goalCount > 1 ? 's' : ''} ·{' '}
@@ -611,7 +611,7 @@ export default function FoundryPage() {
                   <h3 className="mb-2.5 flex items-center gap-2 font-display text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-300">
                     <Wrench className="h-4 w-4 text-coral-400" aria-hidden="true" />
                     À réunir
-                    <span className="font-mono text-[10px] font-normal normal-case tracking-normal text-slate-500">
+                    <span className="font-mono text-[10px] font-normal normal-case tracking-normal text-slate-400">
                       ({formatNumber(goalSummary.missingComponents)})
                     </span>
                   </h3>
@@ -634,7 +634,7 @@ export default function FoundryPage() {
                             </div>
                             <p className="mt-1 text-[11px] text-slate-400">
                               Requis <span className="font-mono text-slate-200">{formatNumber(requirement.count)}</span>
-                              <span className="mx-1.5 text-slate-600" aria-hidden="true">
+                              <span className="mx-1.5 text-slate-400" aria-hidden="true">
                                 ·
                               </span>
                               Stock <span className="font-mono text-slate-300">{formatNumber(requirement.owned)}</span>
@@ -651,7 +651,7 @@ export default function FoundryPage() {
                   <h3 className="mb-2.5 flex items-center gap-2 font-display text-[12px] font-semibold uppercase tracking-[0.14em] text-slate-300">
                     <Target className="h-4 w-4 text-gold-400" aria-hidden="true" />
                     Mes objectifs
-                    <span className="font-mono text-[10px] font-normal normal-case tracking-normal text-slate-500">
+                    <span className="font-mono text-[10px] font-normal normal-case tracking-normal text-slate-400">
                       ({formatNumber(goals.length)} / {MAX_FOUNDRY_GOALS})
                     </span>
                   </h3>
@@ -665,7 +665,7 @@ export default function FoundryPage() {
                               src={warframeImageUrl(goal.imageName)}
                               alt=""
                               className="h-full w-full object-contain p-1"
-                              fallback={<Target className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+                              fallback={<Target className="h-4 w-4 text-slate-400" aria-hidden="true" />}
                               fallbackClassName="flex h-full w-full items-center justify-center"
                             />
                           </div>
@@ -673,7 +673,7 @@ export default function FoundryPage() {
                             <p className="truncate text-xs font-medium text-slate-100" title={goal.name}>
                               {goal.name}
                             </p>
-                            <p className="mt-0.5 text-[10px] text-slate-500">{FOUNDRY_KIND_LABELS[goal.kind]}</p>
+                            <p className="mt-0.5 text-[10px] text-slate-400">{FOUNDRY_KIND_LABELS[goal.kind]}</p>
                           </div>
                           <QuantityStepper
                             value={goal.quantity}
@@ -726,7 +726,7 @@ export default function FoundryPage() {
               Catalogue fabricable
             </h2>
           </div>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-400">
             {catalogSize > 0 ? `${formatNumber(catalogSize)} éléments au catalogue d’inventaire` : 'Recettes WarframeStatus (WFCD)'}
           </p>
         </div>
@@ -735,7 +735,7 @@ export default function FoundryPage() {
           <h3 className="sr-only">Rechercher et filtrer les recettes</h3>
           <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
               <Input
                 type="search"
                 value={query}
@@ -751,7 +751,7 @@ export default function FoundryPage() {
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Effacer la recherche"
-                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
+                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -804,7 +804,7 @@ export default function FoundryPage() {
               </span>
               {filtered.length > 0 && (
                 <>
-                  <span className="text-slate-600" aria-hidden="true">
+                  <span className="text-slate-400" aria-hidden="true">
                     ·
                   </span>
                   <span>
@@ -814,7 +814,7 @@ export default function FoundryPage() {
               )}
               {readiness === 'ready' && (
                 <>
-                  <span className="text-slate-600" aria-hidden="true">
+                  <span className="text-slate-400" aria-hidden="true">
                     ·
                   </span>
                   <span>avec votre stock actuel</span>
@@ -822,7 +822,7 @@ export default function FoundryPage() {
               )}
             </p>
             {(framesQuery.isFetching || weaponsQuery.isFetching) && (
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
                 <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
                 Actualisation…
               </span>
@@ -881,7 +881,7 @@ export default function FoundryPage() {
                   onClick={() => setVisible((count) => count + PAGE_SIZE)}
                 >
                   Afficher plus
-                  <span className="ml-1 font-mono text-[11px] text-slate-500">
+                  <span className="ml-1 font-mono text-[11px] text-slate-400">
                     · {formatNumber(remaining)} {remaining > 1 ? 'restantes' : 'restante'}
                   </span>
                 </Button>
@@ -891,7 +891,7 @@ export default function FoundryPage() {
         )}
       </section>
 
-      <p className="flex items-start gap-2 px-0.5 text-[11px] leading-relaxed text-slate-500">
+      <p className="flex items-start gap-2 px-0.5 text-[11px] leading-relaxed text-slate-400">
         <Lock className="mt-px h-3.5 w-3.5 shrink-0 text-mint-400/80" aria-hidden="true" />
         Les recettes viennent du codex communautaire WarframeStatus (WFCD). Votre stock, vos objectifs et vos fabrications restent
         sur cet appareil : TennoAtlas ne lit pas votre compte Warframe et ne lance rien dans le jeu.
@@ -905,14 +905,17 @@ export default function FoundryPage() {
           jobCount={jobs.length}
           onClose={closeDetail}
           onAddGoal={(quantity) => {
-            addFoundryGoal({
+            const added = addFoundryGoal({
               uniqueName: selectedRecipe.uniqueName,
               kind: selectedRecipe.kind,
               name: selectedRecipe.name,
               imageName: selectedRecipe.imageName,
               quantity,
             });
-            setFeedback({ tone: 'ok', text: `« ${selectedRecipe.name} » ajouté à vos objectifs (×${formatNumber(quantity)}).` });
+            if (added) {
+              setFeedback({ tone: 'ok', text: `« ${selectedRecipe.name} » ajouté à vos objectifs (×${formatNumber(quantity)}).` });
+            }
+            return added;
           }}
           onRemoveGoal={() => {
             if (selectedGoal) {

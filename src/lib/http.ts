@@ -8,8 +8,14 @@
  * `body` est du texte brut si le Content-Type est JSON/texte/XML, sinon du base64.
  */
 
+export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
 export interface ApiRequestOptions {
+  /** Méthode HTTP. Défaut : GET. */
+  method?: ApiMethod;
   headers?: Record<string, string>;
+  /** Corps brut (JSON sérialisé) pour les méthodes autres que GET. */
+  body?: string;
   /** Durée de vie du cache côté Rust, en secondes. Défaut : 60. */
   ttlSeconds?: number;
 }
@@ -20,6 +26,8 @@ export interface RawApiResponse {
   contentType: string;
   base64: boolean;
   fromCache: boolean;
+  /** En-têtes de réponse sélectionnés (clés en minuscules). */
+  headers?: Record<string, string>;
 }
 
 export interface ApiUpstream {
@@ -84,16 +92,21 @@ export async function apiRequest(url: string, options: ApiRequestOptions = {}): 
     );
   }
 
+  const method: ApiMethod = options.method ?? 'GET';
   const headers: Record<string, string> = {
     Accept: 'application/json',
     ...options.headers,
   };
   const ttlSeconds = options.ttlSeconds ?? 60;
+  // Un corps n'est jamais envoyé avec GET.
+  const body = method !== 'GET' && typeof options.body === 'string' ? options.body : undefined;
 
   if (isTauriRuntime()) {
     const { invoke } = await import('@tauri-apps/api/core');
     try {
-      return await invoke<RawApiResponse>('api_fetch', { url, headers, ttlSeconds });
+      const args: Record<string, unknown> = { url, headers, ttlSeconds, method };
+      if (body !== undefined) args.body = body;
+      return await invoke<RawApiResponse>('api_fetch', args);
     } catch (error) {
       const message = error instanceof Error ? error.message : typeof error === 'string' ? error : 'Requête bureau impossible.';
       throw new ApiError(message, 0, url);
@@ -103,10 +116,21 @@ export async function apiRequest(url: string, options: ApiRequestOptions = {}): 
   const proxiedUrl = upstream.prefix + url.slice(upstream.origin.length);
   let response: Response;
   try {
-    response = await fetch(proxiedUrl, { method: 'GET', headers });
-  } catch {
+    response = await fetch(proxiedUrl, {
+      method,
+      headers,
+      // Le mode bureau a déjà son délai côté Rust ; en navigateur, on évite un
+      // chargement bloqué indéfiniment si le service ne répond plus.
+      signal: AbortSignal.timeout(20_000),
+      ...(body !== undefined ? { body } : {}),
+    });
+  } catch (error) {
+    const timedOut =
+      typeof error === 'object' && error !== null && (error as { name?: string }).name === 'TimeoutError';
     throw new ApiError(
-      'Impossible de joindre le service. Vérifiez votre connexion, ou lancez l’application de bureau.',
+      timedOut
+        ? 'Délai dépassé : le service n’a pas répondu à temps. Réessayez dans un instant.'
+        : 'Impossible de joindre le service. Vérifiez votre connexion, ou lancez l’application de bureau.',
       0,
       url,
     );
@@ -114,6 +138,12 @@ export async function apiRequest(url: string, options: ApiRequestOptions = {}): 
 
   const contentType = response.headers.get('content-type') ?? 'application/octet-stream';
   const buffer = new Uint8Array(await response.arrayBuffer());
+  // Seuls quelques en-têtes utiles sont conservés (jamais de cookie ni d’en-tête de proxy).
+  const responseHeaders: Record<string, string> = {};
+  for (const name of ['authorization', 'retry-after', 'content-type']) {
+    const value = response.headers.get(name);
+    if (value) responseHeaders[name] = value;
+  }
   if (TEXTUAL_CONTENT_TYPE.test(contentType)) {
     return {
       status: response.status,
@@ -121,6 +151,7 @@ export async function apiRequest(url: string, options: ApiRequestOptions = {}): 
       contentType,
       base64: false,
       fromCache: false,
+      headers: responseHeaders,
     };
   }
   return {
@@ -129,6 +160,7 @@ export async function apiRequest(url: string, options: ApiRequestOptions = {}): 
     contentType,
     base64: true,
     fromCache: false,
+    headers: responseHeaders,
   };
 }
 
@@ -164,7 +196,10 @@ function extractErrorMessage(text: string, status: number): string {
     }
   }
   if (status === 404) return 'Ressource introuvable (404).';
+  if (status === 401) return 'Authentification requise (401).';
+  if (status === 403) return 'Accès refusé (403).';
   if (status === 429) return 'Limite de requêtes atteinte. Réessayez dans quelques instants.';
+  if (status === 509) return 'Trop de connexions simultanées. Réessayez dans un instant.';
   if (status >= 500) return `Le service distant a renvoyé une erreur ${status}.`;
   return `Requête refusée (HTTP ${status}).`;
 }
@@ -188,7 +223,10 @@ export async function apiFetch<T = unknown>(url: string, options: ApiRequestOpti
 }
 
 /** Enveloppe standard Warframe Market v2 : { apiVersion, data, error }. */
-export function unwrapV2<T>(payload: { data?: T; error?: unknown }): T {
+export function unwrapV2<T>(payload: { data?: T; error?: unknown } | null | undefined): T {
+  if (!payload || typeof payload !== 'object') {
+    throw new Error('Réponse Warframe Market invalide.');
+  }
   if (payload.error) {
     const error = payload.error as { message?: string; code?: string | number } | string;
     const message = typeof error === 'string' ? error : error?.message || 'Erreur Warframe Market.';

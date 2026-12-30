@@ -150,15 +150,17 @@ describe('foundryModel — recettes et composants', () => {
     expect(merged?.components[0].count).toBe(1000);
   });
 
-  it('multiplie les pièces et ressources mais ne réclame le blueprint qu’une fois', () => {
+  it('multiplie pièces, ressources et blueprints par la quantité', () => {
     const afuris = BY_ID.get(AFURIS.uniqueName) as Recipe;
     const requirements = requiredForComponents(afuris.components, 3);
     const byName = Object.fromEntries(requirements.map((requirement) => [requirement.name, requirement]));
-    expect(byName.Blueprint.count).toBe(1);
+    // Un blueprint de Warframe ou d’arme est consommé : un par exemplaire.
+    expect(byName.Blueprint.count).toBe(3);
     expect(byName.Furis.count).toBe(6);
     expect(byName.Neurodes.count).toBe(6);
     expect(requiredForComponents(afuris.components, 0).find((entry) => entry.name === 'Furis')?.count).toBe(2);
     expect(requiredForComponents(afuris.components, MAX_GOAL_QUANTITY + 50).find((entry) => entry.name === 'Furis')?.count).toBe(198);
+    expect(requiredForComponents(afuris.components, MAX_GOAL_QUANTITY + 50).find((entry) => entry.name === 'Blueprint')?.count).toBe(99);
   });
 });
 
@@ -185,7 +187,7 @@ describe('foundryModel — stock, objectifs et disponibilité', () => {
     const aggregate = aggregateGoalRequirements(goals, BY_ID);
     expect(aggregate.map((entry) => [entry.name, entry.count])).toEqual([
       ['Blueprint', 1],
-      ['Blueprint', 1],
+      ['Blueprint', 2],
       ['Barrel', 2],
       ['Chassis', 1],
       ['Orokin Cell', 1],
@@ -207,9 +209,9 @@ describe('foundryModel — stock, objectifs et disponibilité', () => {
     expect(summary.totalComponents).toBe(6);
     expect(summary.coveredComponents).toBe(2);
     expect(summary.missingComponents).toBe(4);
-    expect(summary.totalUnits).toBe(1806);
-    expect(summary.missingUnits).toBe(903);
-    expect(summary.percent).toBeCloseTo(50, 5);
+    expect(summary.totalUnits).toBe(1807);
+    expect(summary.missingUnits).toBe(904);
+    expect(summary.percent).toBeCloseTo((903 / 1807) * 100, 5);
     expect(summary.missing[0]).toMatchObject({ name: 'Salvage', count: 1800, owned: 900, missing: 900 });
     expect(summary.missing.map((entry) => entry.name).sort()).toEqual(['Barrel', 'Blueprint', 'Orokin Cell', 'Salvage']);
     expect(summary.missing.some((entry) => entry.name === 'Blueprint' && entry.owned === 0)).toBe(true);
@@ -274,12 +276,20 @@ describe('foundryModel — catalogue, chronomètre et assainissement', () => {
   });
 
   it('assainit stock, objectifs et fabrications importés', () => {
-    expect(sanitizeInventory({ a: 5.8, b: -2, c: '3', d: 2_000_000, '': 4 })).toEqual({ a: 5, d: 1_000_000 });
+    expect(sanitizeInventory({ a: 5.8, b: -2, c: '3', d: 2_000_000, '': 4 })).toEqual({ a: 5, d: 2_000_000 });
+    expect(sanitizeInventory({ e: 5_000_000_000 })).toEqual({ e: 2_000_000_000 });
     expect(sanitizeInventory(null)).toBeUndefined();
     expect(sanitizeInventory([])).toBeUndefined();
 
+    const dangerous = JSON.parse('{"__proto__":2,"constructor":3,"prototype":4,"ok":1}') as Record<string, number>;
+    const cleanDangerous = sanitizeInventory(dangerous);
+    expect(cleanDangerous).toEqual({ ok: 1 });
+    expect(Object.keys(cleanDangerous ?? {})).toEqual(['ok']);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
     const goals = sanitizeFoundryGoals([
       { id: 'g1', uniqueName: '/frame', kind: 'warframe', name: 'Excalibur', quantity: 500, addedAt: 42, imageName: 'x.png', ignored: true },
+      { id: 'g1', uniqueName: '/autre', kind: 'warframe', name: 'Id en double', quantity: 1 },
       { id: 'g2', uniqueName: '/frame', kind: 'warframe', name: 'Doublon', quantity: 1 },
       { id: 'g3', uniqueName: '/bad', kind: 'autre', name: 'Invalide', quantity: 1 },
       { id: '', uniqueName: '/empty', kind: 'weapon', name: 'Sans id', quantity: 1 },
@@ -303,8 +313,10 @@ describe('foundryModel — catalogue, chronomètre et assainissement', () => {
           { uniqueName: '/cell', name: 'Orokin Cell', count: 2 },
           { uniqueName: '/bad', name: '', count: 4 },
           { uniqueName: '/zero', name: 'Zéro', count: 0 },
+          { uniqueName: '__proto__', name: 'Clé interdite', count: 1 },
         ],
       },
+      { id: 'j1', uniqueName: '/x', kind: 'weapon', name: 'Id en double', startedAt: 1_000, completesAt: 3_000 },
       { id: 'j2', uniqueName: '/x', kind: 'weapon', name: 'Sans dates' },
       { id: 'j3', uniqueName: '/y', kind: 'weapon', name: 'Durée déduite', startedAt: 1_000, completesAt: 4_000 },
     ]);

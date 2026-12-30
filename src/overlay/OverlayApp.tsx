@@ -191,7 +191,7 @@ function CycleTile({ cycle, compact, wide }: { cycle: OverlayCycle; compact: boo
           </span>
           <span className="truncate text-[11px] font-medium text-slate-300">{cycle.label}</span>
         </div>
-        <span className={cn('shrink-0 font-display text-[13.5px] font-semibold leading-none', hasCycle ? tone.text : 'text-slate-500')}>
+        <span className={cn('shrink-0 font-display text-[13.5px] font-semibold leading-none', hasCycle ? tone.text : 'text-slate-400')}>
           {cycle.stateLabel}
         </span>
       </div>
@@ -205,9 +205,11 @@ function CycleTile({ cycle, compact, wide }: { cycle: OverlayCycle; compact: boo
         <span
           className={cn(
             'shrink-0 font-mono text-[10px] leading-none tabular-nums',
-            urgent ? 'text-coral-400' : hasCycle ? 'text-slate-300' : 'text-slate-500',
+            urgent ? 'text-coral-400' : hasCycle ? 'text-slate-300' : 'text-slate-400',
           )}
           title={hasCycle ? 'Temps restant avant le changement de cycle' : 'Cycle indisponible'}
+          role={hasCycle ? 'timer' : undefined}
+          aria-label={hasCycle ? `Temps restant : ${countdownLabel(cycle.remainingMs)}` : 'Cycle indisponible'}
         >
           {hasCycle ? countdownLabel(cycle.remainingMs) : '—'}
         </span>
@@ -227,7 +229,7 @@ function CyclesSection({ cycles, compact }: { cycles: OverlayCycle[]; compact: b
       <SectionTitle
         icon={<Orbit className="h-3.5 w-3.5" />}
         title="Cycles planétaires"
-        aside={<span className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">temps réel</span>}
+        aside={<span className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-400">temps réel</span>}
       />
       <div className="grid grid-cols-2 gap-2">
         {cycles.map((cycle, index) => {
@@ -266,7 +268,7 @@ function FissureRow({ fissure, compact, divided }: { fissure: OverlayFissure; co
             </span>
           )}
         </div>
-        <p className="mt-0.5 truncate text-[10px] leading-tight text-slate-500">
+        <p className="mt-0.5 truncate text-[10px] leading-tight text-slate-400">
           {fissure.node}
           {!compact && fissure.enemy ? ` · ${fissure.enemy}` : ''}
         </p>
@@ -277,6 +279,8 @@ function FissureRow({ fissure, compact, divided }: { fissure: OverlayFissure; co
           fissure.urgent ? 'text-coral-400' : 'text-slate-300',
         )}
         title="Temps restant avant la fermeture"
+        role="timer"
+        aria-label={`Temps restant : ${countdownLabel(fissure.remainingMs)}`}
       >
         {countdownLabel(fissure.remainingMs)}
       </span>
@@ -302,7 +306,7 @@ function FissuresSection({ fissures, compact }: { fissures: OverlayFissure[]; co
       />
       <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-black/25">
         {visible.length === 0 ? (
-          <p className="px-3 py-3.5 text-center text-[11px] text-slate-500">Aucune fissure active pour le moment.</p>
+          <p className="px-3 py-3.5 text-center text-[11px] text-slate-400">Aucune fissure active pour le moment.</p>
         ) : (
           visible.map((fissure, index) => (
             <FissureRow key={fissure.id} fissure={fissure} compact={compact} divided={index > 0} />
@@ -310,7 +314,7 @@ function FissuresSection({ fissures, compact }: { fissures: OverlayFissure[]; co
         )}
       </div>
       {hidden > 0 && (
-        <p className="mt-1.5 px-1 text-[10px] leading-tight text-slate-500">
+        <p className="mt-1.5 px-1 text-[10px] leading-tight text-slate-400">
           + {hidden} autre{hidden > 1 ? 's' : ''} fissure{hidden > 1 ? 's' : ''} active{hidden > 1 ? 's' : ''} dans TennoAtlas
         </p>
       )}
@@ -333,13 +337,19 @@ function TraderRow({ trader }: { trader: OverlayTrader }) {
             {trader.statusLabel}
           </span>
         </div>
-        <p className="mt-0.5 truncate text-[10px] leading-tight text-slate-500">{trader.location}</p>
+        <p className="mt-0.5 truncate text-[10px] leading-tight text-slate-400">{trader.location}</p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] leading-none text-slate-500">
+        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] leading-none text-slate-400">
           {trader.status === 'active' ? 'Repart dans' : 'Arrive dans'}
         </p>
-        <p className={cn('mt-1 font-mono text-[10.5px] leading-none tabular-nums', tone.text)}>{countdownLabel(trader.remainingMs)}</p>
+        <p
+          className={cn('mt-1 font-mono text-[10.5px] leading-none tabular-nums', tone.text)}
+          role="timer"
+          aria-label={`${trader.status === 'active' ? 'Repart dans' : 'Arrive dans'} ${countdownLabel(trader.remainingMs)}`}
+        >
+          {countdownLabel(trader.remainingMs)}
+        </p>
       </div>
     </div>
   );
@@ -350,7 +360,7 @@ function TradersSection({ traders }: { traders: OverlayTrader[] }) {
     <section aria-label="Voyageurs">
       <SectionTitle icon={<Pin className="h-3.5 w-3.5" />} title="Voyageurs" />
       {traders.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.018] px-3 py-2.5 text-center text-[10.5px] text-slate-500">
+        <p className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.018] px-3 py-2.5 text-center text-[10.5px] text-slate-400">
           Aucun voyageur en visite ou en approche.
         </p>
       ) : (
@@ -425,12 +435,37 @@ export function OverlayApp() {
   const alpha = clamp(overlay.opacity, 0.5, 1);
 
   // Applique le clic à travers à la fenêtre native, y compris quand la superposition est encore masquée.
+  // En cas d'échec à l'activation, la préférence est annulée pour rester cohérente avec la fenêtre.
   useEffect(() => {
     if (!desktop) return;
     void setOverlayClickThrough(clickThrough).catch((cause: unknown) => {
       setActionError(safeErrorMessage(cause));
+      if (clickThrough) setOverlayPreferences({ clickThrough: false });
     });
-  }, [clickThrough, desktop]);
+  }, [clickThrough, desktop, setOverlayPreferences]);
+
+  // Alt+F4 ou fermeture demandée sur la superposition : on la masque au lieu de la détruire.
+  useEffect(() => {
+    if (!desktop) return;
+    let disposed = false;
+    let unlisten: (() => void) | null = null;
+    void import('@tauri-apps/api/window')
+      .then(({ getCurrentWindow }) =>
+        getCurrentWindow().onCloseRequested((event) => {
+          event.preventDefault();
+          void hideOverlay().catch((cause: unknown) => setActionError(safeErrorMessage(cause)));
+        }),
+      )
+      .then((stop) => {
+        if (disposed) stop();
+        else unlisten = stop;
+      })
+      .catch(() => undefined);
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
+  }, [desktop]);
 
   const frameStyle: CSSProperties = {
     background: [
@@ -612,7 +647,7 @@ export function OverlayApp() {
           )}
         </div>
 
-        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.07] px-3.5 py-2 text-[9.5px] leading-none text-slate-500">
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.07] px-3.5 py-2 text-[9.5px] leading-none text-slate-400">
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <span
               className={cn(
@@ -628,7 +663,7 @@ export function OverlayApp() {
               <span className="kbd !min-w-0 !px-1 !py-0.5 !text-[8.5px]">Ctrl+Maj+O</span>
             </span>
           ) : (
-            <span className="shrink-0 whitespace-nowrap text-[9px] text-slate-600">Aperçu navigateur</span>
+            <span className="shrink-0 whitespace-nowrap text-[9px] text-slate-400">Aperçu navigateur</span>
           )}
         </footer>
       </div>

@@ -56,6 +56,35 @@ describe('modèle du marché', () => {
     expect(empty).toEqual({ points: [], median: null, average: null, volume: 0, min: null, max: null });
   });
 
+  it('filtre les statistiques 48 h sur le rang d’un mod ou d’un arcane', () => {
+    const ranked: MarketStats = {
+      statistics_closed: {
+        '48hours': [
+          { datetime: '2026-12-26T19:00:00Z', median: 34, volume: 4, min_price: 30, max_price: 37, mod_rank: 0 },
+          { datetime: '2026-12-26T20:00:00Z', median: 92, volume: 2, min_price: 90, max_price: 100, mod_rank: 10 },
+          { datetime: '2026-12-26T21:00:00Z', median: 36, volume: 5, min_price: 24, max_price: 37, mod_rank: 0 },
+          { datetime: '2026-12-26T21:00:00Z', median: 500, volume: 1 },
+        ],
+      },
+    };
+    const rank0 = summarizeMarketStats(ranked, 0);
+    expect(rank0.points.map((point) => point.price)).toEqual([34, 36]);
+    expect(rank0.median).toBe(36);
+    expect(rank0.volume).toBe(9);
+    expect(rank0.min).toBe(24);
+    expect(rank0.max).toBe(37);
+    expect(rank0.average).toBeNull();
+    const rank10 = summarizeMarketStats(ranked, 10);
+    expect(rank10.points.map((point) => point.price)).toEqual([92]);
+    expect(rank10.median).toBe(92);
+    expect(rank10.volume).toBe(2);
+    const missing = summarizeMarketStats(ranked, 5);
+    expect(missing).toEqual({ points: [], median: null, average: null, volume: 0, min: null, max: null });
+    // Sans rang demandé (objet sans rang), tous les points restent comptés.
+    expect(summarizeMarketStats(ranked).points).toHaveLength(4);
+    expect(summarizeMarketStats(ranked, null).points).toHaveLength(4);
+  });
+
   it('nettoie les noms et construit les messages /w sans guillemets dangereux', () => {
     expect(sanitizeItemName('  Wisp "Prime"\n Set  ')).toBe('Wisp Prime Set');
     expect(buildBuyWhisper('PetalZephyrandYou', 'Wisp "Prime" - Set', 45)).toBe(

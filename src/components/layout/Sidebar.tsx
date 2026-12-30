@@ -39,7 +39,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
           'flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border transition-colors duration-200',
           active
             ? 'border-gold-400/25 bg-gold-400/10 text-gold-300'
-            : 'border-white/[0.06] bg-white/[0.025] text-slate-500 group-hover:border-white/[0.1] group-hover:text-slate-200',
+            : 'border-white/[0.06] bg-white/[0.025] text-slate-400 group-hover:border-white/[0.1] group-hover:text-slate-200',
         )}
       >
         <Icon className="h-4 w-4" aria-hidden="true" />
@@ -66,7 +66,7 @@ function NavList({ activeTab, onNavigate }: NavListProps) {
 
         return (
           <div key={group.label} className={cn(index > 0 && 'mt-5')}>
-            <p className="label-caps px-3 pb-2 text-[9px] !tracking-[0.18em] !text-slate-500">{group.label}</p>
+            <p className="label-caps px-3 pb-2 text-[9px] !tracking-[0.18em] !text-slate-400">{group.label}</p>
             <div className="space-y-1">
               {items.map((item) => (
                 <NavLink key={item.id} item={item} active={item.id === activeTab} onNavigate={onNavigate} />
@@ -101,7 +101,7 @@ function SidebarContent({ activeTab, onNavigate, onToggleOverlay, reserveCloseSp
         href="#/dashboard"
         onClick={onNavigate}
         className={cn(
-          'relative flex items-center gap-3 px-5 pb-5 pt-6 outline-none',
+          'relative flex items-center gap-3 rounded-xl px-5 pb-5 pt-6 focus-visible:ring-2 focus-visible:ring-ice-300/70',
           reserveCloseSpace && 'pr-14',
         )}
         aria-label="TennoAtlas — retour au pont de commandement"
@@ -111,7 +111,7 @@ function SidebarContent({ activeTab, onNavigate, onToggleOverlay, reserveCloseSp
           <span className="block font-display text-[17px] font-semibold leading-none tracking-tight text-slate-50">
             Tenno<span className="text-gradient-gold">Atlas</span>
           </span>
-          <span className="mt-1.5 block text-[8.5px] font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <span className="mt-1.5 block text-[8.5px] font-semibold uppercase tracking-[0.2em] text-slate-400">
             Compagnon Warframe
           </span>
         </span>
@@ -123,7 +123,7 @@ function SidebarContent({ activeTab, onNavigate, onToggleOverlay, reserveCloseSp
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[11px] font-medium leading-tight text-slate-200">Système d’Origine</p>
-          <p className="mt-0.5 text-[9.5px] leading-tight text-slate-500">Données communautaires en direct</p>
+          <p className="mt-0.5 text-[9.5px] leading-tight text-slate-400">Données communautaires en direct</p>
         </div>
         <span className="relative flex h-1.5 w-1.5" title="Flux de données actif">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint-400 opacity-50" aria-hidden="true" />
@@ -138,14 +138,14 @@ function SidebarContent({ activeTab, onNavigate, onToggleOverlay, reserveCloseSp
           type="button"
           onClick={onToggleOverlay}
           title="Afficher ou masquer la superposition (Ctrl+Maj+O sur bureau)"
-          className="group flex w-full items-center gap-2.5 rounded-xl border border-gold-400/15 bg-gradient-to-r from-gold-400/[0.085] via-gold-400/[0.025] to-transparent px-2.5 py-2.5 text-left transition-all duration-200 hover:border-gold-400/30 hover:from-gold-400/[0.14] focus-visible:outline-none"
+          className="group flex w-full items-center gap-2.5 rounded-xl border border-gold-400/15 bg-gradient-to-r from-gold-400/[0.085] via-gold-400/[0.025] to-transparent px-2.5 py-2.5 text-left transition-all duration-200 hover:border-gold-400/30 hover:from-gold-400/[0.14]"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-gold-400/20 bg-gold-400/10 text-gold-300 transition group-hover:bg-gold-400/15">
             <MonitorUp className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold leading-tight text-gold-100">Superposition</span>
-            <span className="mt-0.5 block truncate text-[9.5px] leading-tight text-slate-500">HUD de jeu · Ctrl+Maj+O</span>
+            <span className="mt-0.5 block truncate text-[9.5px] leading-tight text-slate-400">HUD de jeu · Ctrl+Maj+O</span>
           </span>
           <ChevronRight
             className="h-3.5 w-3.5 shrink-0 text-gold-400/55 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-gold-300"
@@ -164,12 +164,12 @@ function SidebarContent({ activeTab, onNavigate, onToggleOverlay, reserveCloseSp
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-semibold leading-tight text-slate-100">{displayName}</span>
-            <span className="mt-0.5 block truncate text-[10px] leading-tight text-slate-500">
+            <span className="mt-0.5 block truncate text-[10px] leading-tight text-slate-400">
               {PLATFORM_LABELS[platform]} · Profil local
             </span>
           </span>
           <ChevronRight
-            className="h-3.5 w-3.5 shrink-0 text-slate-600 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-slate-300"
+            className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-slate-300"
             aria-hidden="true"
           />
         </a>
@@ -238,15 +238,23 @@ export function MobileSidebar({ open, onClose, activeTab, onToggleOverlay }: Mob
       if (event.shiftKey && (active === first || !panelRef.current?.contains(active))) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && active === last) {
+      } else if (!event.shiftKey && (active === last || !panelRef.current?.contains(active))) {
         event.preventDefault();
         first.focus();
       }
     };
 
+    // Si la fenêtre passe en grand écran, le tiroir doit se fermer et libérer le défilement.
+    const desktopQuery = window.matchMedia('(min-width: 1024px)');
+    const handleDesktop = () => {
+      if (desktopQuery.matches) onClose();
+    };
+    desktopQuery.addEventListener('change', handleDesktop);
+
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.clearTimeout(focusTimer);
+      desktopQuery.removeEventListener('change', handleDesktop);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus?.();

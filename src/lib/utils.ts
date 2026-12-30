@@ -38,6 +38,7 @@ export function msUntil(iso: string | null | undefined, now: number = Date.now()
 
 /** « 2 j 04 h », « 3 h 12 min », « 08:42 », « 12 s ». */
 export function formatDuration(ms: number): string {
+  if (!Number.isFinite(ms)) return '—';
   const total = Math.max(0, Math.floor(ms / 1000));
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);
@@ -51,6 +52,7 @@ export function formatDuration(ms: number): string {
 
 /** Format compact pour compte à rebours : « 1:04:22 » ou « 12:08 ». */
 export function formatClock(ms: number): string {
+  if (!Number.isFinite(ms)) return '—';
   const total = Math.max(0, Math.floor(ms / 1000));
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);
@@ -185,10 +187,12 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     area.style.position = 'fixed';
     area.style.opacity = '0';
     document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    return ok;
+    try {
+      area.select();
+      return document.execCommand('copy');
+    } finally {
+      area.remove();
+    }
   } catch {
     return false;
   }

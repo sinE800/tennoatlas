@@ -53,7 +53,7 @@ export function OrderList({ side, orders, itemName, onCopy }: OrderListProps) {
             <h4 className="font-display text-xs font-semibold text-slate-100">
               {isSell ? 'Vendeurs' : 'Acheteurs'}
             </h4>
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] text-slate-400">
               {isSell ? 'Prix les plus bas' : 'Prix les plus élevés'}
             </p>
           </div>
@@ -63,7 +63,7 @@ export function OrderList({ side, orders, itemName, onCopy }: OrderListProps) {
 
       {sorted.length === 0 ? (
         <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center">
-          <UserRound className="h-5 w-5 text-slate-600" aria-hidden="true" />
+          <UserRound className="h-5 w-5 text-slate-400" aria-hidden="true" />
           <p className="text-xs text-slate-400">
             {isSell ? 'Aucun vendeur en ligne pour ce rang.' : 'Aucun acheteur en ligne pour ce rang.'}
           </p>
@@ -89,16 +89,16 @@ export function OrderList({ side, orders, itemName, onCopy }: OrderListProps) {
                     )}
                   >
                     {formatNumber(order.platinum)}
-                    <span className="ml-0.5 text-[10px] font-normal text-slate-500">p</span>
+                    <span className="ml-0.5 text-[10px] font-normal text-slate-400">p</span>
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] text-slate-500">×{formatNumber(order.quantity)}</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-slate-400">×{formatNumber(order.quantity)}</p>
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium text-slate-100" title={seller}>
                     {seller}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] leading-none text-slate-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] leading-none text-slate-400">
                     <span className="inline-flex items-center gap-1">
                       <span className={cn('h-1.5 w-1.5 rounded-full', status.dotClass)} aria-hidden="true" />
                       {status.label}

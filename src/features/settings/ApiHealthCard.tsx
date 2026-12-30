@@ -83,7 +83,7 @@ function statusDisplay(state: HealthState): { label: string; tone: BadgeTone; ic
         label: 'Non testé',
         tone: 'neutral',
         icon: <MinusCircle className="h-3.5 w-3.5" aria-hidden="true" />,
-        iconClass: 'border-white/10 bg-white/[0.04] text-slate-500',
+        iconClass: 'border-white/10 bg-white/[0.04] text-slate-400',
       };
   }
 }
@@ -186,7 +186,7 @@ export function ApiHealthCard() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="text-sm font-medium text-slate-100">{service.name}</p>
-                    <code className="rounded-md bg-white/[0.045] px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-500">
+                    <code className="rounded-md bg-white/[0.045] px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-400">
                       {service.endpoint}
                     </code>
                   </div>
@@ -195,7 +195,7 @@ export function ApiHealthCard() {
               </div>
               <div className="flex shrink-0 items-center gap-2 pl-9 sm:pl-0">
                 {state.status === 'ok' && typeof state.latencyMs === 'number' && (
-                  <span className="font-mono text-[10px] text-slate-500">{state.latencyMs} ms</span>
+                  <span className="font-mono text-[10px] text-slate-400">{state.latencyMs} ms</span>
                 )}
                 <Badge tone={display.tone} dot={state.status === 'ok'}>
                   {display.label}
@@ -206,7 +206,7 @@ export function ApiHealthCard() {
         })}
       </ul>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
         <span>
           {lastCheckedAt
             ? `Dernière vérification : ${formatTime(new Date(lastCheckedAt).toISOString())}`

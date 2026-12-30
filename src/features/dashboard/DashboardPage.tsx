@@ -232,7 +232,7 @@ function ProgressTile({ label, value, hint, icon: Icon, tone }: ProgressTileProp
           <p className="mt-2 font-display text-2xl font-semibold leading-none tracking-tight text-slate-50">
             {formatNumber(value)}
           </p>
-          <p className="mt-2 text-[11px] leading-snug text-slate-500">{hint}</p>
+          <p className="mt-2 text-[11px] leading-snug text-slate-400">{hint}</p>
         </div>
         <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border', TONE_CHIP[tone])}>
           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -283,7 +283,7 @@ function CycleCell({ display, now }: { display: CycleDisplay; now: number }) {
           style={{ width: `${progress}%` }}
         />
       </div>
-      <p className="mt-2 text-[10px] text-slate-500">{hasExpiry ? 'avant bascule' : 'données indisponibles'}</p>
+      <p className="mt-2 text-[10px] text-slate-400">{hasExpiry ? 'avant bascule' : 'données indisponibles'}</p>
     </div>
   );
 }
@@ -345,7 +345,7 @@ function PriorityRow({ item, now }: { item: PriorityItem; now: number }) {
               >
                 {clock}
               </span>
-              <span className="mt-0.5 block text-[10px] text-slate-500">{item.countdownLabel ?? 'Temps restant'}</span>
+              <span className="mt-0.5 block text-[10px] text-slate-400">{item.countdownLabel ?? 'Temps restant'}</span>
             </>
           ) : (
             <Badge tone={item.tone}>{item.statusLabel ?? 'Actif'}</Badge>
@@ -353,7 +353,7 @@ function PriorityRow({ item, now }: { item: PriorityItem; now: number }) {
         </span>
 
         <ChevronRight
-          className="hidden h-4 w-4 shrink-0 text-slate-600 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-gold-300 sm:block"
+          className="hidden h-4 w-4 shrink-0 text-slate-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-gold-300 sm:block"
           aria-hidden="true"
         />
       </a>
@@ -379,7 +379,7 @@ function PrioritiesPanel({
         </div>
         {priorities.length > 0 && (
           <Badge tone="gold" dot>
-            {priorities.length} en cours
+            {priorities.length} à suivre
           </Badge>
         )}
       </div>
@@ -507,7 +507,7 @@ function FissuresPanel({
                     >
                       {formatClock(remaining)}
                     </span>
-                    <span className="mt-0.5 block text-[10px] text-slate-500">restant</span>
+                    <span className="mt-0.5 block text-[10px] text-slate-400">restant</span>
                   </span>
                 </a>
               </li>
@@ -620,10 +620,10 @@ function QuickAccessPanel() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-slate-100">{link.title}</span>
-                <span className="mt-0.5 block truncate text-[11px] text-slate-500">{link.description}</span>
+                <span className="mt-0.5 block truncate text-[11px] text-slate-400">{link.description}</span>
               </span>
               <ChevronRight
-                className="h-4 w-4 shrink-0 text-slate-600 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-gold-300"
+                className="h-4 w-4 shrink-0 text-slate-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-gold-300"
                 aria-hidden="true"
               />
             </a>
@@ -811,7 +811,7 @@ export default function DashboardPage() {
               >
                 <Store className="h-4 w-4 text-gold-300" aria-hidden="true" />
                 Explorer le marché
-                <ArrowUpRight className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
               </a>
             </div>
 
@@ -821,7 +821,7 @@ export default function DashboardPage() {
               </p>
             )}
 
-            <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
               <Shield className="mt-px h-3.5 w-3.5 shrink-0 text-mint-400/80" aria-hidden="true" />
               API publiques uniquement · aucune lecture du jeu ni injection dans le processus Warframe.
             </p>
@@ -841,7 +841,7 @@ export default function DashboardPage() {
               Votre progression
             </h2>
           </div>
-          <p className="text-[11px] text-slate-500">Suivi local · aucune donnée de compte requise</p>
+          <p className="text-[11px] text-slate-400">Suivi local · aucune donnée de compte requise</p>
         </div>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <ProgressTile
@@ -908,7 +908,7 @@ export default function DashboardPage() {
               action={
                 <div className="flex items-center gap-1.5">
                   {updatedLabel && (
-                    <span className="hidden text-[11px] text-slate-500 sm:inline">Mis à jour {updatedLabel}</span>
+                    <span className="hidden text-[11px] text-slate-400 sm:inline">Mis à jour {updatedLabel}</span>
                   )}
                   <Button
                     variant="ghost"
@@ -945,7 +945,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Note de bas de page discrète */}
-      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 pb-1 text-center text-[11px] text-slate-600">
+      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 pb-1 text-center text-[11px] text-slate-400">
         <Bell className="h-3 w-3" aria-hidden="true" />
         Les chronos continuent de défiler en temps réel, même sans recharger la page.
       </p>

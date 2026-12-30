@@ -51,7 +51,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         </div>
         <p className="label-caps relative mt-5">Section interrompue</p>
         <h2 className="relative mt-2 max-w-lg font-display text-2xl font-semibold tracking-tight text-slate-50">
-          Le pont a rencontré une anomalie.
+          Cette section a rencontré une anomalie.
         </h2>
         <p className="relative mt-2 max-w-md text-sm leading-relaxed text-slate-400">
           Les autres parties de TennoAtlas restent accessibles depuis la navigation. Rechargez cette section pour

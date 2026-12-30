@@ -50,7 +50,11 @@ export function OverlaySettingsCard() {
             : action === 'show'
               ? 'Superposition affichée au premier plan.'
               : 'Superposition basculée.'
-          : 'Fenêtre d’aperçu ouverte. Fermez la popup pour la masquer.',
+          : action === 'toggle'
+            ? 'Fenêtre d’aperçu basculée.'
+            : action === 'hide'
+              ? 'Fenêtre d’aperçu fermée.'
+              : 'Fenêtre d’aperçu ouverte.',
       });
     } catch (error) {
       setFeedback({ tone: 'error', text: safeErrorMessage(error) });
@@ -68,7 +72,7 @@ export function OverlaySettingsCard() {
       setFeedback({
         tone: next ? 'info' : 'ok',
         text: next
-          ? 'Clic à travers activé. Utilisez Ctrl+Shift+O pour masquer la superposition et reprendre la main.'
+          ? 'Clic à travers activé. Utilisez Ctrl+Maj+O pour masquer la superposition et reprendre la main.'
           : 'Clic à travers désactivé : la superposition intercepte à nouveau la souris.',
       });
     } catch (error) {
@@ -91,7 +95,7 @@ export function OverlaySettingsCard() {
         <div className="bg-grid-faint pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
         <div className="relative mb-3 flex items-center justify-between gap-2">
           <p className="label-caps">Aperçu illustratif</p>
-          <span className="font-mono text-[10px] text-slate-500">Opacité {opacityPercent} %</span>
+          <span className="font-mono text-[10px] text-slate-400">Opacité {opacityPercent} %</span>
         </div>
         <div className="relative flex justify-center sm:justify-end">
           <div
@@ -118,7 +122,7 @@ export function OverlaySettingsCard() {
 
             <div className="mt-2.5 space-y-2">
               {noSections ? (
-                <p className="rounded-lg border border-dashed border-white/10 px-2.5 py-3 text-center text-[10px] text-slate-500">
+                <p className="rounded-lg border border-dashed border-white/10 px-2.5 py-3 text-center text-[10px] text-slate-400">
                   Toutes les sections sont masquées.
                 </p>
               ) : (
@@ -131,7 +135,7 @@ export function OverlaySettingsCard() {
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium leading-tight text-slate-200">Cycles planétaires</p>
                         {!overlay.compact && (
-                          <p className="mt-0.5 truncate text-[9px] leading-tight text-slate-500">Cetus, Vallis, Cambion, Zariman…</p>
+                          <p className="mt-0.5 truncate text-[9px] leading-tight text-slate-400">Cetus, Vallis, Cambion, Zariman…</p>
                         )}
                       </div>
                     </div>
@@ -144,7 +148,7 @@ export function OverlaySettingsCard() {
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium leading-tight text-slate-200">Fissures du Néant</p>
                         {!overlay.compact && (
-                          <p className="mt-0.5 truncate text-[9px] leading-tight text-slate-500">Les plus proches de l’expiration</p>
+                          <p className="mt-0.5 truncate text-[9px] leading-tight text-slate-400">Les plus proches de l’expiration</p>
                         )}
                       </div>
                     </div>
@@ -157,7 +161,7 @@ export function OverlaySettingsCard() {
                       <div className="min-w-0">
                         <p className="text-[11px] font-medium leading-tight text-slate-200">Baro & Varzia</p>
                         {!overlay.compact && (
-                          <p className="mt-0.5 truncate text-[9px] leading-tight text-slate-500">Compte à rebours des marchands</p>
+                          <p className="mt-0.5 truncate text-[9px] leading-tight text-slate-400">Compte à rebours des marchands</p>
                         )}
                       </div>
                     </div>
@@ -166,9 +170,9 @@ export function OverlaySettingsCard() {
               )}
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.07] pt-2 text-[9px] text-slate-500">
+            <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.07] pt-2 text-[9px] text-slate-400">
               <span>Glisser pour déplacer</span>
-              <span className="kbd !text-[9px]">Ctrl+Shift+O</span>
+              <span className="kbd !text-[9px]">Ctrl+Maj+O</span>
             </div>
           </div>
         </div>
@@ -178,7 +182,7 @@ export function OverlaySettingsCard() {
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
           <label htmlFor="overlay-opacity" className="flex items-center gap-2 text-sm font-medium text-slate-100">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
             Opacité du panneau
           </label>
           <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-xs text-gold-200">
@@ -196,7 +200,7 @@ export function OverlaySettingsCard() {
           className="h-1.5 w-full cursor-pointer accent-gold-400"
           aria-valuetext={`${opacityPercent} pour cent`}
         />
-        <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-600">
+        <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-400">
           <span>50 %</span>
           <span>100 %</span>
         </div>
@@ -238,7 +242,7 @@ export function OverlaySettingsCard() {
           label={desktop ? 'Clic à travers' : 'Clic à travers (bureau uniquement)'}
           description={
             desktop
-              ? 'Les clics de souris traversent la superposition. Utilisez Ctrl+Shift+O pour la masquer et reprendre la main.'
+              ? 'Les clics de souris traversent la superposition. Utilisez Ctrl+Maj+O pour la masquer et reprendre la main.'
               : 'Disponible dans l’application de bureau. Dans le navigateur, la superposition s’ouvre dans une fenêtre séparée.'
           }
           checked={overlay.clickThrough}
@@ -248,7 +252,7 @@ export function OverlaySettingsCard() {
         {desktop && overlay.clickThrough && (
           <div className="flex items-start gap-2 rounded-xl border border-gold-400/20 bg-gold-400/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-gold-200">
             <MousePointerClick className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Mode clic à travers actif : la superposition n’intercepte plus la souris. Appuyez sur Ctrl+Shift+O pour la masquer.</span>
+            <span>Mode clic à travers actif : la superposition n’intercepte plus la souris. Appuyez sur Ctrl+Maj+O pour la masquer.</span>
           </div>
         )}
       </div>
@@ -303,11 +307,11 @@ export function OverlaySettingsCard() {
 
       {feedback && <InlineFeedback tone={feedback.tone}>{feedback.text}</InlineFeedback>}
 
-      <div className="flex items-start gap-2 rounded-xl border border-white/[0.06] bg-black/15 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
+      <div className="flex items-start gap-2 rounded-xl border border-white/[0.06] bg-black/15 px-3 py-2.5 text-[11px] leading-relaxed text-slate-400">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ice-400/80" aria-hidden="true" />
         <span>
           La superposition reste visible au-dessus de Warframe en mode fenêtré ou sans bordure. Le plein écran exclusif peut la
-          masquer. Raccourci global dans l’application de bureau : <span className="kbd">Ctrl+Shift+O</span>.
+          masquer. Raccourci global dans l’application de bureau : <span className="kbd">Ctrl+Maj+O</span>.
         </span>
       </div>
 
@@ -315,8 +319,7 @@ export function OverlaySettingsCard() {
         <div className="flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2.5 text-[11px] leading-relaxed text-amber-300">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
-            Mode navigateur : la superposition s’ouvre dans une fenêtre popup. Les réglages ci-dessus y sont appliqués à
-            l’ouverture.
+            Mode navigateur : la superposition s’ouvre dans une fenêtre popup. Les réglages ci-dessus s’y appliquent en direct.
           </span>
         </div>
       )}

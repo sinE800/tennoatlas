@@ -244,6 +244,8 @@ export interface CollectionTotals {
   ownedTotal: number;
   masteredTotal: number;
   totalItems: number;
+  framesTotal: number;
+  weaponsTotal: number;
   primesOwned: number;
   primesMastered: number;
   primesTotal: number;
@@ -255,10 +257,9 @@ export function computeCollectionTotals(
   owned: Set<string>,
   mastered: Set<string>,
 ): CollectionTotals {
-  const all = [
-    ...frames.map((item) => ({ item, kind: 'warframe' as const })),
-    ...weapons.map((item) => ({ item, kind: 'weapon' as const })),
-  ];
+  // Même périmètre que la maîtrise et les lignes de collection : uniquement les objets maîtrisables.
+  const masterableFrames = frames.filter((item) => item.masterable !== false);
+  const masterableWeapons = weapons.filter((item) => item.masterable !== false);
   let framesOwned = 0;
   let framesMastered = 0;
   let weaponsOwned = 0;
@@ -267,15 +268,15 @@ export function computeCollectionTotals(
   let primesMastered = 0;
   let primesTotal = 0;
 
-  for (const frame of frames) {
+  for (const frame of masterableFrames) {
     if (owned.has(frame.uniqueName)) framesOwned += 1;
     if (mastered.has(frame.uniqueName)) framesMastered += 1;
   }
-  for (const weapon of weapons) {
+  for (const weapon of masterableWeapons) {
     if (owned.has(weapon.uniqueName)) weaponsOwned += 1;
     if (mastered.has(weapon.uniqueName)) weaponsMastered += 1;
   }
-  for (const { item } of all) {
+  for (const item of [...masterableFrames, ...masterableWeapons]) {
     if (item.isPrime !== true) continue;
     primesTotal += 1;
     if (owned.has(item.uniqueName)) primesOwned += 1;
@@ -289,7 +290,9 @@ export function computeCollectionTotals(
     weaponsMastered,
     ownedTotal: framesOwned + weaponsOwned,
     masteredTotal: framesMastered + weaponsMastered,
-    totalItems: frames.length + weapons.length,
+    totalItems: masterableFrames.length + masterableWeapons.length,
+    framesTotal: masterableFrames.length,
+    weaponsTotal: masterableWeapons.length,
     primesOwned,
     primesMastered,
     primesTotal,

@@ -21,16 +21,23 @@ const TONES: Record<NonNullable<StatTileProps['tone']>, string> = {
 
 export function StatTile({ label, value, hint, icon, tone = 'neutral', className }: StatTileProps) {
   return (
-    <div className={cn('panel-soft flex items-center gap-3 p-3.5', className)}>
+    <div className={cn('panel-soft flex items-center gap-2.5 p-3 sm:gap-3 sm:p-3.5', className)}>
       {icon && (
-        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border', TONES[tone])}>
+        <span
+          className={cn(
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:h-10 sm:w-10',
+            TONES[tone],
+          )}
+        >
           {icon}
         </span>
       )}
-      <div className="min-w-0">
-        <p className="label-caps !tracking-[0.12em] !text-slate-500">{label}</p>
-        <div className="mt-0.5 truncate font-display text-xl font-semibold leading-tight text-slate-50">{value}</div>
-        {hint && <p className="mt-0.5 truncate text-[11px] text-slate-500">{hint}</p>}
+      <div className="min-w-0 flex-1">
+        <p className="label-caps !tracking-[0.12em] !text-slate-400">{label}</p>
+        <div className="mt-0.5 break-words font-display text-lg font-semibold leading-tight text-slate-50 sm:text-xl">
+          {value}
+        </div>
+        {hint && <p className="mt-0.5 break-words text-[11px] leading-snug text-slate-400">{hint}</p>}
       </div>
     </div>
   );

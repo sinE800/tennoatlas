@@ -50,7 +50,7 @@ export function EmptyHint({ children, className }: { children: ReactNode; classN
   return (
     <p
       className={cn(
-        'rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-3.5 py-4 text-center text-xs leading-relaxed text-slate-500',
+        'rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-3.5 py-4 text-center text-xs leading-relaxed text-slate-400',
         className,
       )}
     >

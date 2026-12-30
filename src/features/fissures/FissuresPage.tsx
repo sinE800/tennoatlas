@@ -134,7 +134,7 @@ export default function FissuresPage() {
                 </span>
                 Néant · Activité en direct
               </span>
-              {lastSyncLabel && <span className="text-[11px] text-slate-500">{lastSyncLabel}</span>}
+              {lastSyncLabel && <span className="text-[11px] text-slate-400">{lastSyncLabel}</span>}
             </div>
 
             <h2
@@ -177,7 +177,7 @@ export default function FissuresPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2" aria-label="Aperçu des fissures actives">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2" role="group" aria-label="Aperçu des fissures actives">
             <HeroStat
               icon={<Activity className="h-4 w-4" />}
               label="Actives"
@@ -295,7 +295,7 @@ export default function FissuresPage() {
                 <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                   <div className="relative min-w-0 flex-1 xl:max-w-xl">
                     <Search
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
                       aria-hidden="true"
                     />
                     <Input
@@ -314,7 +314,7 @@ export default function FissuresPage() {
                         type="button"
                         onClick={() => updateFilters({ query: '' })}
                         aria-label="Effacer la recherche"
-                        className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.07] hover:text-slate-200"
+                        className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-slate-200"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -358,7 +358,7 @@ export default function FissuresPage() {
                       <span
                         className={cn(
                           'rounded-md px-1.5 py-0.5 font-mono text-[10px] leading-none',
-                          filters.tier === ALL_TIERS ? 'bg-black/15 text-abyss-900' : 'bg-white/[0.05] text-slate-500',
+                          filters.tier === ALL_TIERS ? 'bg-black/15 text-abyss-900' : 'bg-white/[0.05] text-slate-400',
                         )}
                       >
                         {active.length}
@@ -387,7 +387,7 @@ export default function FissuresPage() {
                           <span
                             className={cn(
                               'rounded-md px-1.5 py-0.5 font-mono text-[10px] leading-none',
-                              selected ? 'bg-white/10 text-current' : 'bg-white/[0.05] text-slate-500',
+                              selected ? 'bg-white/10 text-current' : 'bg-white/[0.05] text-slate-400',
                             )}
                           >
                             {count}
@@ -409,7 +409,7 @@ export default function FissuresPage() {
                   </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-slate-400">
                   <p aria-live="polite">
                     <span className="font-semibold text-gold-300">{visible.length}</span>{' '}
                     {visible.length > 1 ? 'fissures affichées' : 'fissure affichée'} sur{' '}
@@ -442,6 +442,7 @@ export default function FissuresPage() {
               ) : (
                 <div
                   className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1780px]:grid-cols-3"
+                  role="region"
                   aria-label="Liste des fissures actives"
                 >
                   {visible.map((fissure, index) => (
@@ -462,7 +463,7 @@ export default function FissuresPage() {
                 </div>
               )}
 
-              <p className="flex items-center justify-center gap-2 px-2 text-center text-[11px] leading-relaxed text-slate-500">
+              <p className="flex items-center justify-center gap-2 px-2 text-center text-[11px] leading-relaxed text-slate-400">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400/70" aria-hidden="true" />
                 Les fissures expirées disparaissent automatiquement. Les temps sont mis à jour chaque seconde.
               </p>
@@ -518,7 +519,7 @@ function HeroStat({ label, value, hint, icon, tone, mono = false }: HeroStatProp
   return (
     <div className="panel-soft relative overflow-hidden p-3.5">
       <div className="flex items-start justify-between gap-2">
-        <p className="label-caps tracking-[0.12em]! text-slate-500!">{label}</p>
+        <p className="label-caps tracking-[0.12em]! text-slate-400!">{label}</p>
         <span
           className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border', HERO_TONES[tone])}
           aria-hidden="true"
@@ -534,7 +535,7 @@ function HeroStat({ label, value, hint, icon, tone, mono = false }: HeroStatProp
       >
         {value}
       </p>
-      <p className="mt-2 truncate text-[11px] text-slate-500" title={hint}>
+      <p className="mt-2 truncate text-[11px] text-slate-400" title={hint}>
         {hint}
       </p>
     </div>

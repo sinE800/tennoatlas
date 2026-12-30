@@ -67,9 +67,9 @@ function goTo(hash: string) {
 function MiniStat({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
     <div className="panel-soft min-w-0 rounded-xl p-2.5 sm:p-3">
-      <p className="label-caps truncate !text-[8px] !tracking-[0.12em] !text-slate-500 sm:!text-[9px]">{label}</p>
-      <p className="mt-1 truncate font-display text-[14px] font-semibold leading-tight text-slate-50 sm:text-base">{value}</p>
-      <p className="mt-0.5 truncate text-[10px] text-slate-500">{hint}</p>
+      <p className="label-caps break-words !text-[8px] !tracking-[0.12em] !text-slate-400 sm:!text-[9px]">{label}</p>
+      <p className="mt-1 break-words font-display text-[14px] font-semibold leading-tight text-slate-50 sm:text-base">{value}</p>
+      <p className="mt-0.5 break-words text-[10px] text-slate-400">{hint}</p>
     </div>
   );
 }
@@ -180,13 +180,17 @@ export default function ProgressPage() {
       setGoalNotice(`Limite de ${MAX_FOUNDRY_GOALS} objectifs de forge atteinte. Retirez un objectif dans la Forge.`);
       return;
     }
-    addFoundryGoal({
+    const added = addFoundryGoal({
       uniqueName: target.uniqueName,
       kind: target.kind,
       name: target.name,
       imageName: target.imageName,
       quantity: 1,
     });
+    if (!added) {
+      setGoalNotice(`Limite de ${MAX_FOUNDRY_GOALS} objectifs de forge atteinte. Retirez un objectif dans la Forge.`);
+      return;
+    }
     setGoalNotice(`« ${target.name} » ajouté à vos objectifs de forge.`);
   };
 
@@ -252,7 +256,7 @@ export default function ProgressPage() {
                     <p className="font-mono text-xs text-slate-300">
                       {formatNumber(mastery.pointsIntoRank)} / {formatNumber(mastery.pointsForNext)} pts
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-400">
                       {mastery.nextRankLabel ? `vers ${mastery.nextRankLabel}` : 'rang maximal du codex'}
                     </p>
                   </div>
@@ -265,10 +269,10 @@ export default function ProgressPage() {
                 />
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <MiniStat label="Points" value={formatNumber(mastery.points)} hint={`${formatNumber(mastery.totalPossible)} max codex`} />
-                  <MiniStat label="Codex" value={`${Math.round(mastery.completionPercent)} %`} hint={`${formatNumber(mastery.masteredCount)} / ${formatNumber(mastery.masterableCount)} maîtrisés`} />
+                  <MiniStat label="Codex" value={`${Math.round(mastery.completionPercent)} %`} hint={`${formatNumber(mastery.masteredCount)} / ${formatNumber(mastery.masterableCount)} maîtrisés · en points`} />
                   <MiniStat label="Reste à apprendre" value={formatNumber(mastery.masterableCount - mastery.masteredCount)} hint="objets du codex" />
                 </div>
-                <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500">
+                <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-400">
                   <Lock className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
                   Estimation : chaque objet coché « maîtrisé » compte au rang maximal (30, ou 40 pour les armes surclassées). Carte
                   stellaire, junctions et intrinsèques ne sont pas comptés.
@@ -377,7 +381,7 @@ export default function ProgressPage() {
                               src={warframeImageUrl(target.imageName)}
                               alt=""
                               className="h-8 w-7 shrink-0 rounded-lg object-contain"
-                              fallback={<Target className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />}
+                              fallback={<Target className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />}
                               fallbackClassName="flex h-8 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03]"
                             />
                             <span className="truncate text-xs text-slate-200">{target.name}</span>
@@ -386,7 +390,7 @@ export default function ProgressPage() {
                         ))}
                       </ul>
                       {plan.picks.length > 8 && (
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-slate-400">
                           + {formatNumber(plan.picks.length - 8)} autre{plan.picks.length - 8 > 1 ? 's' : ''} objet
                           {plan.picks.length - 8 > 1 ? 's' : ''} dans cette sélection.
                         </p>
@@ -414,14 +418,14 @@ export default function ProgressPage() {
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
               <StatTile
                 label="Warframes possédés"
-                value={`${formatNumber(totals.framesOwned)} / ${formatNumber(frames.length)}`}
+                value={`${formatNumber(totals.framesOwned)} / ${formatNumber(totals.framesTotal)}`}
                 hint={`${formatNumber(totals.framesMastered)} maîtrisé${totals.framesMastered > 1 ? 's' : ''}`}
                 icon={<Backpack className="h-4 w-4" aria-hidden="true" />}
                 tone="ice"
               />
               <StatTile
                 label="Armes possédées"
-                value={`${formatNumber(totals.weaponsOwned)} / ${formatNumber(weapons.length)}`}
+                value={`${formatNumber(totals.weaponsOwned)} / ${formatNumber(totals.weaponsTotal)}`}
                 hint={`${formatNumber(totals.weaponsMastered)} maîtrisée${totals.weaponsMastered > 1 ? 's' : ''}`}
                 icon={<Hammer className="h-4 w-4" aria-hidden="true" />}
                 tone="gold"
@@ -443,7 +447,7 @@ export default function ProgressPage() {
               <StatTile
                 label="Stock déclaré"
                 value={formatNumber(inventoryKeys)}
-                hint={`${formatNumber(inventoryUnits)} unités · ressources et pièces`}
+                hint={`${formatNumber(inventoryUnits)} unités · toutes catégories locales`}
                 icon={<Boxes className="h-4 w-4" aria-hidden="true" />}
                 tone="mint"
               />
@@ -487,11 +491,11 @@ export default function ProgressPage() {
                 </div>
                 <span className="font-mono text-xs text-slate-400">
                   {formatNumber(mastery.masteredCount)} / {formatNumber(mastery.masterableCount)} objets maîtrisés ·{' '}
-                  {Math.round(mastery.completionPercent)} %
+                  {Math.round(mastery.completionPercent)} % des points de maîtrise
                 </span>
               </div>
               {collectionRows.length === 0 ? (
-                <p className="text-xs text-slate-500">Aucune donnée de collection disponible.</p>
+                <p className="text-xs text-slate-400">Aucune donnée de collection disponible.</p>
               ) : (
                 <div className="grid gap-2.5 lg:grid-cols-2">
                   {collectionRows.map((row) => (
@@ -500,7 +504,7 @@ export default function ProgressPage() {
                         <span className="truncate text-xs font-medium text-slate-200">{row.label}</span>
                         <span className="shrink-0 font-mono text-[11px] text-slate-400">
                           <span className="text-slate-200">{formatNumber(row.mastered)}</span> / {formatNumber(row.total)}
-                          <span className="text-slate-600"> · {Math.round(row.percent)} %</span>
+                          <span className="text-slate-400"> · {Math.round(row.percent)} %</span>
                         </span>
                       </div>
                       <ProgressBar
@@ -513,7 +517,7 @@ export default function ProgressPage() {
                         )}
                         label={`Maîtrise ${row.label}`}
                       />
-                      <p className="mt-1.5 text-[10px] text-slate-500">
+                      <p className="mt-1.5 text-[10px] text-slate-400">
                         {formatNumber(row.owned)} possédé{row.owned > 1 ? 's' : ''} sur {formatNumber(row.total)}
                       </p>
                     </div>
@@ -535,15 +539,18 @@ export default function ProgressPage() {
                 Ce qu’il vous manque pour progresser
               </h2>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-400">
               {formatNumber(targets.length)} objet{targets.length > 1 ? 's' : ''} du codex non maîtrisé{targets.length > 1 ? 's' : ''}
+              {mastery && targets.some((target) => target.masteryReq > mastery.rank)
+                ? ` (dont ${formatNumber(targets.filter((target) => target.masteryReq > mastery.rank).length)} verrouillé${targets.filter((target) => target.masteryReq > mastery.rank).length > 1 ? 's' : ''})`
+                : ''}
             </p>
           </div>
 
           <Card className="space-y-4 p-4 sm:p-5">
             <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <Input
                   type="search"
                   value={targetQuery}
@@ -559,7 +566,7 @@ export default function ProgressPage() {
                     type="button"
                     onClick={() => setTargetQuery('')}
                     aria-label="Effacer la recherche"
-                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
+                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-slate-200"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -633,7 +640,7 @@ export default function ProgressPage() {
                             src={warframeImageUrl(target.imageName)}
                             alt=""
                             className="h-full w-full object-contain p-1"
-                            fallback={<Target className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+                            fallback={<Target className="h-4 w-4 text-slate-400" aria-hidden="true" />}
                             fallbackClassName="flex h-full w-full items-center justify-center"
                           />
                         </div>
@@ -649,7 +656,7 @@ export default function ProgressPage() {
                             )}
                             {target.owned ? <Badge tone="mint">Possédé</Badge> : <Badge tone="neutral">À obtenir</Badge>}
                           </div>
-                          <p className="mt-1 text-[11px] text-slate-500">
+                          <p className="mt-1 text-[11px] text-slate-400">
                             {targetTypeLine(target)}
                             <span className="mx-1.5 text-slate-700" aria-hidden="true">
                               ·
@@ -663,7 +670,7 @@ export default function ProgressPage() {
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                           {target.owned ? (
-                            <span className="hidden text-[11px] text-slate-500 sm:inline">À monter en jeu puis cocher dans l’Arsenal</span>
+                            <span className="hidden text-[11px] text-slate-400 sm:inline">À monter en jeu puis cocher dans l’Arsenal</span>
                           ) : craftable ? (
                             inGoal ? (
                               <Badge tone="gold" icon={<Target className="h-3 w-3" aria-hidden="true" />}>
@@ -697,15 +704,15 @@ export default function ProgressPage() {
                       onClick={() => setVisibleTargets((count) => count + TARGET_PAGE_SIZE)}
                     >
                       Afficher plus
-                      <span className="ml-1 font-mono text-[11px] text-slate-500">
+                      <span className="ml-1 font-mono text-[11px] text-slate-400">
                         · {formatNumber(remainingTargets)} restant{remainingTargets > 1 ? 's' : ''}
                       </span>
                     </Button>
                   </div>
                 )}
 
-                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
-                  <Wrench className="mt-px h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
+                  <Wrench className="mt-px h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                   « Ajouter à la forge » crée un objectif : la page Forge calcule alors les composants et ressources qui vous
                   manquent. Les objets marqués « Hors fabrication » (sans recette dans le codex) s’obtiennent autrement.
                 </p>
@@ -741,7 +748,7 @@ export default function ProgressPage() {
         </Button>
       </div>
 
-      <p className="flex items-start gap-2 px-0.5 text-[11px] leading-relaxed text-slate-500">
+      <p className="flex items-start gap-2 px-0.5 text-[11px] leading-relaxed text-slate-400">
         <Lock className="mt-px h-3.5 w-3.5 shrink-0 text-mint-400/80" aria-hidden="true" />
         Les statistiques de collection proviennent de votre suivi local et de votre stock déclaré. Le rang de maîtrise est une
         estimation sur le codex (hors Carte stellaire, junctions et intrinsèques).

@@ -6,6 +6,8 @@ import { isTauriRuntime } from './http';
  * Les commandes Tauri attendues sont documentées dans docs/ARCHITECTURE.md.
  */
 
+let browserOverlay: Window | null = null;
+
 export function isDesktop(): boolean {
   return isTauriRuntime();
 }
@@ -15,7 +17,13 @@ export async function showOverlay(): Promise<void> {
     await invoke('show_overlay');
     return;
   }
-  window.open('/overlay.html', 'tennoatlas-overlay', 'popup=yes,width=420,height=780');
+  const opened = window.open('/overlay.html', 'tennoatlas-overlay', 'popup=yes,width=420,height=780');
+  if (!opened) {
+    throw new Error(
+      'Pop-up bloquée par le navigateur. Autorisez les pop-ups pour ce site ou ouvrez /overlay.html dans un nouvel onglet.',
+    );
+  }
+  browserOverlay = opened;
 }
 
 export async function hideOverlay(): Promise<void> {
@@ -24,11 +32,20 @@ export async function hideOverlay(): Promise<void> {
     return;
   }
   window.close();
+  await new Promise((resolve) => window.setTimeout(resolve, 150));
+  if (!window.closed) {
+    throw new Error('Cet onglet ne peut pas être fermé automatiquement. Fermez-le avec Ctrl+W.');
+  }
 }
 
 export async function toggleOverlay(): Promise<void> {
   if (isDesktop()) {
     await invoke('toggle_overlay');
+    return;
+  }
+  if (browserOverlay && !browserOverlay.closed) {
+    browserOverlay.close();
+    browserOverlay = null;
     return;
   }
   await showOverlay();
@@ -40,13 +57,22 @@ export async function setOverlayClickThrough(enabled: boolean): Promise<void> {
   }
 }
 
-export async function openExternal(url: string): Promise<void> {
-  if (!/^https?:\/\//i.test(url)) return;
+/**
+ * Ouvre un lien externe (http/https uniquement). Ne rejette jamais :
+ * retourne false si le navigateur a bloqué l'ouverture ou si la commande a échoué.
+ */
+export async function openExternal(url: string): Promise<boolean> {
+  if (!/^https?:\/\//i.test(url)) return false;
   if (isDesktop()) {
-    await invoke('open_external', { url });
-    return;
+    try {
+      await invoke('open_external', { url });
+      return true;
+    } catch {
+      return false;
+    }
   }
-  window.open(url, '_blank', 'noopener,noreferrer');
+  const opened = window.open(url, '_blank', 'noopener,noreferrer');
+  return opened !== null;
 }
 
 /**

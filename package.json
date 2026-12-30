@@ -1,7 +1,7 @@
 {
   "name": "tennoatlas",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Compagnon de bureau open source pour Warframe : monde en direct, fissures, marché, arsenal, inventaire, forge et progression.",
   "type": "module",
   "scripts": {

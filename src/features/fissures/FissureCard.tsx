@@ -156,7 +156,7 @@ export function FissureCard({ fissure, now, isNext, copied, onCopy }: FissureCar
             <div className="min-w-0 pt-0.5">
               <h3 className="font-display text-lg font-semibold leading-snug text-slate-50">{mission}</h3>
               <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-300">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
                 <span className="truncate" title={fissure.node}>
                   {fissure.node}
                 </span>
@@ -166,11 +166,11 @@ export function FissureCard({ fissure, now, isNext, copied, onCopy }: FissureCar
 
           <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <Skull className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <Skull className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
               {enemy}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Hourglass className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <Hourglass className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
               Fin à {formatTime(fissure.expiry)}
             </span>
           </div>

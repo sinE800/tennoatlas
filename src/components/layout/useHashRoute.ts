@@ -25,10 +25,16 @@ export function useHashRoute(): TabId {
   const tab = useSyncExternalStore(subscribe, readHash, () => 'dashboard' as TabId);
 
   useEffect(() => {
-    const expected = `#/${tab}`;
-    if (window.location.hash !== expected) {
-      window.history.replaceState(null, '', expected);
-    }
+    const normalize = () => {
+      const current = parseHash(window.location.hash);
+      const expected = `#/${current}`;
+      if (window.location.hash !== expected) {
+        window.history.replaceState(null, '', expected);
+      }
+    };
+    normalize();
+    window.addEventListener('hashchange', normalize);
+    return () => window.removeEventListener('hashchange', normalize);
   }, [tab]);
 
   return tab;

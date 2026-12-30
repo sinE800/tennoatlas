@@ -16,11 +16,14 @@ import {
   Zap,
 } from 'lucide-react';
 import { Badge, Button, ImageWithFallback, ProgressBar } from '@/components/ui';
+import { useModalFocus } from '@/hooks/useModalFocus';
 import { cn, formatNumber, warframeImageUrl } from '@/lib/utils';
 import { formatBuildTime, formatDecimal } from '@/features/arsenal/arsenalModel';
 import { ComponentKindBadge, QuantityStepper } from './FoundryBits';
 import {
+  MAX_INVENTORY_COUNT,
   MAX_CRAFT_QUANTITY,
+  MAX_FOUNDRY_JOBS,
   FOUNDRY_KIND_LABELS,
   recipeKindLabel,
   recipeStatus,
@@ -35,7 +38,8 @@ export interface FoundryDetailProps {
   goal: FoundryGoal | null;
   jobCount: number;
   onClose: () => void;
-  onAddGoal: (quantity: number) => void;
+  /** Retourne false si la limite d’objectifs est atteinte. */
+  onAddGoal: (quantity: number) => boolean;
   onRemoveGoal: () => void;
   onSetInventory: (uniqueName: string, count: number) => void;
   onStart: (quantity: number) => FoundryStartResult;
@@ -59,39 +63,43 @@ export function FoundryDetail({
   const [quantity, setQuantity] = useState(1);
   const [notice, setNotice] = useState<{ tone: 'ok' | 'error' | 'info'; text: string } | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const status = recipeStatus(recipe, inventory, quantity);
   const buildTimeLabel = formatBuildTime(recipe.buildTime);
   const buildTimeMs = (recipe.buildTime ?? 0) * 1000;
-  const canStart = status.ready && jobCount < 24;
+  const remainingSlots = Math.max(0, MAX_FOUNDRY_JOBS - jobCount);
+  const canStart = status.ready && quantity <= remainingSlots;
   const missingUnits = status.missing.reduce((sum, requirement) => sum + requirement.missing, 0);
 
+  useModalFocus(dialogRef, onClose, closeButtonRef);
+
   useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus({ preventScroll: true });
     };
   }, []);
 
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [recipe.uniqueName]);
+
+  const handleAddGoal = () => {
+    if (onAddGoal(quantity)) {
+      setNotice({
+        tone: 'ok',
+        text: `« ${recipe.name} » ajouté à vos objectifs (×${formatNumber(quantity)}).`,
+      });
+    } else {
+      setNotice({
+        tone: 'error',
+        text: 'Limite de 24 objectifs atteinte. Retirez un objectif depuis la page Forge.',
+      });
+    }
+  };
 
   const handleStart = () => {
     const result = onStart(quantity);
@@ -108,7 +116,13 @@ export function FoundryDetail({
     if (result.reason === 'missing') {
       setNotice({ tone: 'error', text: 'Stock insuffisant : mettez à jour les quantités ci-dessus puis réessayez.' });
     } else if (result.reason === 'limit') {
-      setNotice({ tone: 'error', text: 'Limite de 24 fabrications en cours atteinte. Récupérez ou annulez une fabrication.' });
+      setNotice({
+        tone: 'error',
+        text:
+          remainingSlots === 0
+            ? 'Limite de 24 fabrications en cours atteinte. Récupérez ou annulez une fabrication.'
+            : `Limite de 24 fabrications : il reste ${formatNumber(remainingSlots)} emplacement${remainingSlots > 1 ? 's' : ''} pour cette quantité.`, 
+      });
     } else {
       setNotice({ tone: 'error', text: 'Quantité invalide.' });
     }
@@ -119,6 +133,8 @@ export function FoundryDetail({
       <div className="fixed inset-0 z-40 bg-abyss-950/75 backdrop-blur-sm" aria-hidden="true" onClick={onClose} />
 
       <aside
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="foundry-detail-title"
@@ -128,7 +144,7 @@ export function FoundryDetail({
           <div className="flex items-center gap-2.5 text-xs text-slate-400">
             <Hammer className="h-4 w-4 text-gold-400" aria-hidden="true" />
             <span className="font-medium text-slate-300">Fiche de fabrication</span>
-            <span className="hidden text-slate-600 sm:inline" aria-hidden="true">
+            <span className="hidden text-slate-400 sm:inline" aria-hidden="true">
               ·
             </span>
             <span className="hidden items-center gap-1 sm:inline-flex">
@@ -155,7 +171,7 @@ export function FoundryDetail({
                     src={warframeImageUrl(recipe.imageName)}
                     alt={recipe.name}
                     className="h-full w-full object-contain p-2 drop-shadow-[0_16px_24px_rgba(0,0,0,0.55)]"
-                    fallback={<span className="font-display text-2xl font-semibold text-slate-500">{recipe.name.slice(0, 1)}</span>}
+                    fallback={<span className="font-display text-2xl font-semibold text-slate-400">{recipe.name.slice(0, 1)}</span>}
                     fallbackClassName="flex h-full w-full items-center justify-center"
                   />
                 </div>
@@ -241,7 +257,7 @@ export function FoundryDetail({
                   <Boxes className="h-4 w-4 text-gold-400" aria-hidden="true" />
                   Composants & ressources
                 </h3>
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-400">
                   {formatNumber(status.totalCount)} élément{status.totalCount > 1 ? 's' : ''} requis
                 </span>
               </div>
@@ -257,18 +273,18 @@ export function FoundryDetail({
                           src={warframeImageUrl(requirement.imageName)}
                           alt=""
                           className="h-10 w-10 shrink-0 rounded-lg object-contain"
-                          fallback={<Boxes className="h-4 w-4 text-slate-500" aria-hidden="true" />}
+                          fallback={<Boxes className="h-4 w-4 text-slate-400" aria-hidden="true" />}
                           fallbackClassName="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03]"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <p className="text-sm font-medium text-slate-100">{requirement.name}</p>
                             <ComponentKindBadge kind={requirement.kind} />
-                            {isBlueprint && <Badge tone="neutral">Réutilisable · non consommé</Badge>}
+                            {isBlueprint && <Badge tone="neutral">Consommé à la fabrication</Badge>}
                           </div>
                           <p className="mt-1 text-[11px] text-slate-400">
                             Requis <span className="font-mono text-slate-200">{formatNumber(requirement.count)}</span>
-                            <span className="mx-1.5 text-slate-600" aria-hidden="true">
+                            <span className="mx-1.5 text-slate-400" aria-hidden="true">
                               ·
                             </span>
                             Stock <span className={cn('font-mono', enough ? 'text-mint-300' : 'text-coral-400')}>{formatNumber(requirement.owned)}</span>
@@ -294,17 +310,17 @@ export function FoundryDetail({
                               icon={<PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />}
                               onClick={() => onSetInventory(requirement.uniqueName, requirement.count)}
                             >
-                              Marquer le blueprint possédé
+                              Marquer les blueprints possédés
                             </Button>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-[11px] text-mint-300">
                               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                              Blueprint en stock (conservé après fabrication)
+                              Blueprint en stock (consommé à la fabrication)
                             </span>
                           )
                         ) : (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Mon stock</span>
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">Mon stock</span>
                             <div className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/20 p-1">
                               <button
                                 type="button"
@@ -318,7 +334,7 @@ export function FoundryDetail({
                               <input
                                 type="number"
                                 min={0}
-                                max={1_000_000}
+                                max={MAX_INVENTORY_COUNT}
                                 inputMode="numeric"
                                 value={requirement.owned}
                                 onChange={(event) =>
@@ -328,7 +344,7 @@ export function FoundryDetail({
                                   )
                                 }
                                 aria-label={`Stock de ${requirement.name}`}
-                                className="h-6 w-16 rounded-md border border-white/10 bg-white/[0.04] px-1 text-center font-mono text-[11px] text-slate-100 outline-none focus:border-ice-400/50"
+                                className="h-6 w-16 rounded-md border border-white/10 bg-white/[0.04] px-1 text-center font-mono text-[11px] text-slate-100 transition focus:border-ice-400/60 focus:ring-2 focus:ring-ice-400/25"
                               />
                               <button
                                 type="button"
@@ -364,7 +380,7 @@ export function FoundryDetail({
                             )
                             .join(' · ')}
                           {requirement.drops.length > 2 && (
-                            <span className="text-slate-500"> · +{requirement.drops.length - 2} autre{requirement.drops.length - 2 > 1 ? 's' : ''} source{requirement.drops.length - 2 > 1 ? 's' : ''} dans le codex</span>
+                            <span className="text-slate-400"> · +{requirement.drops.length - 2} autre{requirement.drops.length - 2 > 1 ? 's' : ''} source{requirement.drops.length - 2 > 1 ? 's' : ''} dans le codex</span>
                           )}
                         </div>
                       )}
@@ -388,9 +404,9 @@ export function FoundryDetail({
                 barClassName="bg-gradient-to-r from-ice-400 via-gold-300 to-gold-400"
                 label="Composants prêts pour cette fabrication"
               />
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
                 {goal
-                  ? `Objectif en cours : ×${formatNumber(goal.quantity)}. « Ajouter aux objectifs » cumule la quantité choisie.`
+                  ? `Objectif en cours : ×${formatNumber(goal.quantity)}. Ajustez sa quantité depuis la liste des objectifs de la Forge.`
                   : 'Ajoutez cet objet à vos objectifs pour suivre tout ce qu’il vous manque sur la page Forge.'}
               </p>
             </section>
@@ -436,35 +452,40 @@ export function FoundryDetail({
                   <Button
                     variant="outline"
                     icon={<Target className="h-4 w-4" aria-hidden="true" />}
-                    onClick={() => onAddGoal(quantity)}
+                    onClick={handleAddGoal}
                   >
                     Ajouter aux objectifs{quantity > 1 ? ` ×${formatNumber(quantity)}` : ''}
                   </Button>
                 )}
               </div>
               {!status.ready && (
-                <p className="text-[11px] leading-relaxed text-slate-500">
+                <p className="text-[11px] leading-relaxed text-slate-400">
                   Le lancement est possible quand chaque composant est présent dans votre stock. Les quantités sont celles que vous
                   déclarez : TennoAtlas ne lit jamais votre compte de jeu.
                 </p>
               )}
-              {jobCount >= 24 && (
+              {remainingSlots === 0 ? (
                 <p role="alert" className="text-[11px] leading-relaxed text-coral-400">
                   Limite de 24 fabrications en cours atteinte. Récupérez ou annulez une fabrication dans la liste.
                 </p>
-              )}
+              ) : status.ready && quantity > remainingSlots ? (
+                <p className="text-[11px] leading-relaxed text-coral-400">
+                  Il reste {formatNumber(remainingSlots)} emplacement{remainingSlots > 1 ? 's' : ''} libre
+                  {remainingSlots > 1 ? 's' : ''} : réduisez la quantité pour lancer la fabrication.
+                </p>
+              ) : null}
             </section>
 
             <section className="border-t border-white/[0.06] pt-4">
-              <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
+              <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
                 <Lock className="mt-px h-3.5 w-3.5 shrink-0 text-mint-400/80" aria-hidden="true" />
                 Chronomètre local, non synchronisé avec le jeu. « Récupérer » ajoute l’objet à votre arsenal possédé ; « Annuler »
-                restitue les composants consommés (le blueprint est conservé).
+                restitue les composants consommés, blueprint compris.
               </p>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
                 Recette issue des composants WarframeStatus (WFCD). Les sous-recettes des pièces (Châssis, Canon, etc.) ne sont pas
-                fournies par l’API : déclarez ces pièces dans votre stock. Les composants et ressources sont consommés, le blueprint
-                est conservé.
+                fournies par l’API : déclarez ces pièces dans votre stock. Les composants, ressources et blueprints sont consommés à
+                la fabrication.
               </p>
             </section>
           </div>

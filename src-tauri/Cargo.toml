@@ -1,6 +1,6 @@
 [package]
 name = "tennoatlas"
-version = "0.0.1"
+version = "0.0.2"
 description = "TennoAtlas — compagnon de bureau pour Warframe"
 authors = ["TennoAtlas"]
 edition = "2021"

@@ -82,14 +82,14 @@ const ENEMY_LABELS: Record<string, string> = {
 export function missionTypeLabel(missionType?: string | null): string {
   const raw = missionType?.trim();
   if (!raw) return 'Mission';
-  return MISSION_LABELS[raw] ?? raw;
+  return Object.prototype.hasOwnProperty.call(MISSION_LABELS, raw) ? MISSION_LABELS[raw] : raw;
 }
 
 /** Libellé français d'une faction ennemie ; conserve la valeur brute si inconnue. */
 export function enemyLabel(enemy?: string | null): string {
   const raw = enemy?.trim();
   if (!raw) return '';
-  return ENEMY_LABELS[raw] ?? raw;
+  return Object.prototype.hasOwnProperty.call(ENEMY_LABELS, raw) ? ENEMY_LABELS[raw] : raw;
 }
 
 /* ------------------------------------------------------------------ */
@@ -191,7 +191,7 @@ const TIER_META: Record<string, TierMeta> = {
 
 /** Métadonnées visuelles d'un palier ; retombe sur un style doré neutre si inconnu. */
 export function getTierMeta(tier: string): TierMeta {
-  const known = TIER_META[tier];
+  const known = Object.prototype.hasOwnProperty.call(TIER_META, tier) ? TIER_META[tier] : undefined;
   if (known) return known;
   const label = tier?.trim();
   return label ? { ...FALLBACK_TIER_META, label } : FALLBACK_TIER_META;
@@ -202,13 +202,20 @@ export function getTierMeta(tier: string): TierMeta {
 /* ------------------------------------------------------------------ */
 
 function expiryMs(fissure: Fissure): number {
-  const value = new Date(fissure.expiry).getTime();
-  return Number.isFinite(value) ? value : Number.POSITIVE_INFINITY;
+  const value = new Date(fissure?.expiry ?? '').getTime();
+  if (!Number.isFinite(value)) return Number.NaN;
+  const year = new Date(value).getUTCFullYear();
+  // Rejette les dates sentinelles aberrantes (1970, +275760…) : une fissure
+  // sans expiration valide ne doit jamais rester « active pour toujours ».
+  if (year < 2000 || year > 9000) return Number.NaN;
+  return value;
 }
 
 function activationMs(fissure: Fissure): number {
-  const value = new Date(fissure.activation).getTime();
-  return Number.isFinite(value) ? value : Number.NaN;
+  const value = new Date(fissure?.activation ?? '').getTime();
+  if (!Number.isFinite(value)) return Number.NaN;
+  const year = new Date(value).getUTCFullYear();
+  return year >= 2000 && year <= 9000 ? value : Number.NaN;
 }
 
 function tierRank(tier: string): number {
@@ -219,14 +226,19 @@ function tierRank(tier: string): number {
 function compareFissures(a: Fissure, b: Fissure): number {
   const expiryA = expiryMs(a);
   const expiryB = expiryMs(b);
-  if (expiryA !== expiryB) return expiryA - expiryB;
-  const rank = tierRank(a.tier) - tierRank(b.tier);
+  const aValid = Number.isFinite(expiryA);
+  const bValid = Number.isFinite(expiryB);
+  if (aValid && bValid && expiryA !== expiryB) return expiryA - expiryB;
+  if (aValid !== bValid) return aValid ? -1 : 1;
+  const rank = tierRank(a.tier ?? '') - tierRank(b.tier ?? '');
   if (rank !== 0) return rank;
-  return a.node.localeCompare(b.node, 'fr');
+  return String(a.node ?? '').localeCompare(String(b.node ?? ''), 'fr');
 }
 
+/** Une fissure sans date d’expiration valide n’est jamais considérée comme active. */
 export function isFissureActive(fissure: Fissure, now: number): boolean {
-  return expiryMs(fissure) > now;
+  const expiry = expiryMs(fissure);
+  return Number.isFinite(expiry) && expiry > now;
 }
 
 /** Fissures encore ouvertes, triées par fermeture imminente puis par palier. */
@@ -293,7 +305,7 @@ export function computeTierCounts(
   filters: FissureFilters,
   now: number,
 ): Record<string, number> {
-  const counts: Record<string, number> = {};
+  const counts: Record<string, number> = Object.create(null);
   for (const fissure of getActiveFissures(fissures, now)) {
     if (!matchesBaseFilters(fissure, filters)) continue;
     counts[fissure.tier] = (counts[fissure.tier] ?? 0) + 1;

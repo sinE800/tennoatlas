@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertTriangle,
   Database,
@@ -16,7 +16,13 @@ import {
   sanitizeFoundryJobs,
   sanitizeInventory,
 } from '@/features/foundry/foundryModel';
-import { useAppStore, type OverlayPreferences, type PortableAppData } from '@/store/useAppStore';
+import {
+  sanitizeJournal,
+  sanitizePriceAlerts,
+  useAppStore,
+  type OverlayPreferences,
+  type PortableAppData,
+} from '@/store/useAppStore';
 import { InlineFeedback, SettingsCard } from './SettingsControls';
 
 const EXPORT_APP_ID = 'TennoAtlas';
@@ -98,19 +104,38 @@ export function sanitizePortableData(input: Record<string, unknown>): PortableAp
   if (foundryGoals) result.foundryGoals = foundryGoals;
   const foundryJobs = sanitizeFoundryJobs(input.foundryJobs);
   if (foundryJobs) result.foundryJobs = foundryJobs;
+  const tradeJournal = sanitizeJournal(input.tradeJournal);
+  if (tradeJournal) result.tradeJournal = tradeJournal;
+  const priceAlerts = sanitizePriceAlerts(input.priceAlerts);
+  if (priceAlerts) result.priceAlerts = priceAlerts;
 
   return result;
 }
 
 export function DataCard() {
   const importData = useAppStore((state) => state.importData);
+  const setOverlayPreferences = useAppStore((state) => state.setOverlayPreferences);
   const resetProgress = useAppStore((state) => state.resetProgress);
   const resetAll = useAppStore((state) => state.resetAll);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const confirmPanelRef = useRef<HTMLDivElement>(null);
+  const confirmButtonRef = useRef<HTMLButtonElement>(null);
+  const confirmTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [feedback, setFeedback] = useState<DataFeedback | null>(null);
   const [confirm, setConfirm] = useState<ResetScope | null>(null);
   const [importing, setImporting] = useState(false);
+
+  // À l'ouverture de la confirmation, le focus va sur « Confirmer » ; à la fermeture, il revient au bouton d'origine.
+  useEffect(() => {
+    if (!confirm) return;
+    const trigger = confirmTriggerRef.current;
+    const timer = window.setTimeout(() => (confirmButtonRef.current ?? confirmPanelRef.current)?.focus(), 30);
+    return () => {
+      window.clearTimeout(timer);
+      trigger?.focus();
+    };
+  }, [confirm]);
 
   const handleExport = () => {
     const state = useAppStore.getState();
@@ -127,6 +152,8 @@ export function DataCard() {
       inventory: { ...state.inventory },
       foundryGoals: state.foundryGoals.map((goal) => ({ ...goal })),
       foundryJobs: state.foundryJobs.map((job) => ({ ...job, consumed: job.consumed.map((item) => ({ ...item })) })),
+      tradeJournal: state.tradeJournal.map((entry) => ({ ...entry })),
+      priceAlerts: state.priceAlerts.map((alert) => ({ ...alert })),
     };
     const file = {
       app: EXPORT_APP_ID,
@@ -148,7 +175,7 @@ export function DataCard() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       setFeedback({
         tone: 'ok',
-        text: `Sauvegarde exportée : ${formatNumber(data.mastered?.length ?? 0)} objets maîtrisés, ${formatNumber(data.owned?.length ?? 0)} possédés, ${formatNumber(Object.keys(data.inventory ?? {}).length)} stocks, ${formatNumber(data.foundryGoals?.length ?? 0)} objectifs et ${formatNumber(data.foundryJobs?.length ?? 0)} fabrications en cours. Aucun secret n’est inclus.`,
+        text: `Sauvegarde exportée : ${formatNumber(data.mastered?.length ?? 0)} objets maîtrisés, ${formatNumber(data.owned?.length ?? 0)} possédés, ${formatNumber(Object.keys(data.inventory ?? {}).length)} stocks, ${formatNumber(data.foundryGoals?.length ?? 0)} objectifs, ${formatNumber(data.foundryJobs?.length ?? 0)} fabrications en cours, ${formatNumber(data.tradeJournal?.length ?? 0)} trades et ${formatNumber(data.priceAlerts?.length ?? 0)} alertes de prix. Aucun secret n’est inclus.`,
       });
     } catch {
       setFeedback({ tone: 'error', text: 'L’export a échoué dans cet environnement. Réessayez depuis l’application de bureau.' });
@@ -193,7 +220,11 @@ export function DataCard() {
 
       importData(portable);
       if (portable.overlay?.clickThrough !== undefined && isDesktop()) {
-        void setOverlayClickThrough(Boolean(portable.overlay.clickThrough)).catch(() => undefined);
+        const wanted = Boolean(portable.overlay.clickThrough);
+        void setOverlayClickThrough(wanted).catch(() => {
+          // La préférence ne doit pas rester bloquée sur un clic à travers non appliqué.
+          if (wanted) setOverlayPreferences({ clickThrough: false });
+        });
       }
       setConfirm(null);
       setFeedback({
@@ -210,7 +241,7 @@ export function DataCard() {
   const confirmReset = () => {
     if (confirm === 'progress') {
       resetProgress();
-      setFeedback({ tone: 'ok', text: 'Progression locale effacée : maîtrise, possession, inventaire, forge, favoris et suivi marché. Les réglages restent intacts.' });
+      setFeedback({ tone: 'ok', text: 'Progression locale effacée : maîtrise, possession, inventaire, forge, favoris, suivi marché, journal de trades et alertes de prix. Les réglages restent intacts.' });
     } else if (confirm === 'all') {
       resetAll();
       if (isDesktop()) void setOverlayClickThrough(false).catch(() => undefined);
@@ -262,8 +293,8 @@ export function DataCard() {
       <div className="flex items-start gap-2.5 rounded-xl border border-mint-400/15 bg-mint-400/[0.04] px-3.5 py-3 text-[11px] leading-relaxed text-slate-400">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-mint-300" aria-hidden="true" />
         <span>
-          Le fichier exporté contient uniquement vos préférences et votre progression locale (arsenal, inventaire, objectifs et
-          fabrications en cours). Aucun secret n’est inclus.
+          Le fichier exporté contient uniquement vos préférences et votre progression locale (arsenal, inventaire, objectifs,
+          fabrications en cours, journal de trades et alertes de prix). Aucun jeton ni mot de passe n’est inclus.
         </span>
       </div>
 
@@ -277,14 +308,17 @@ export function DataCard() {
           <div className="min-w-0">
             <p className="text-sm font-medium text-slate-100">Effacer la progression locale</p>
             <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-              Maîtrise, possession, inventaire, forge (objectifs et fabrications), favoris et suivi marché. Les réglages restent intacts.
+              Maîtrise, possession, inventaire, forge (objectifs et fabrications), favoris, suivi marché, journal de trades et alertes de prix. Les réglages restent intacts.
             </p>
           </div>
           <Button
             size="sm"
             variant="danger"
             icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-            onClick={() => setConfirm('progress')}
+            onClick={(event) => {
+              confirmTriggerRef.current = event.currentTarget;
+              setConfirm('progress');
+            }}
             disabled={Boolean(confirm)}
             className="shrink-0"
           >
@@ -305,7 +339,10 @@ export function DataCard() {
             size="sm"
             variant="danger"
             icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
-            onClick={() => setConfirm('all')}
+            onClick={(event) => {
+              confirmTriggerRef.current = event.currentTarget;
+              setConfirm('all');
+            }}
             disabled={Boolean(confirm)}
             className="shrink-0"
           >
@@ -315,13 +352,16 @@ export function DataCard() {
 
         {confirm && (
           <div
-            role="group"
+            ref={confirmPanelRef}
+            tabIndex={-1}
+            role="alertdialog"
             aria-label="Confirmation de la réinitialisation"
-            className="rounded-xl border border-coral-400/25 bg-abyss-950/55 p-3.5"
+            aria-describedby="reset-confirm-description"
+            className="rounded-xl border border-coral-400/25 bg-abyss-950/55 p-3.5 outline-none"
           >
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-coral-400" aria-hidden="true" />
-              <p className="text-xs leading-relaxed text-slate-200">
+              <p id="reset-confirm-description" className="text-xs leading-relaxed text-slate-200">
                 {confirm === 'progress'
                   ? 'Confirmer l’effacement de toute la progression locale ? Cette action est irréversible.'
                   : 'Confirmer la réinitialisation complète des réglages et de la progression ? Cette action est irréversible.'}
@@ -332,6 +372,7 @@ export function DataCard() {
                 Annuler
               </Button>
               <Button
+                ref={confirmButtonRef}
                 size="sm"
                 variant="danger"
                 icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
